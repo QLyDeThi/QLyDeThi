@@ -1,0 +1,6 @@
+@QLyDeThi_HostAddress = http://localhost:5049
+
+GET {{QLyDeThi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
