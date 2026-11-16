@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="QLyDeThi.BLL/QLyDeThi.BLL.csproj" Id="f335a11f-2ed2-468d-96dd-4142114334cb" />
+  <Project Path="QLyDeThi.DAL/QLyDeThi.DAL.csproj" Id="8bb91715-8851-4954-800d-34d00c0d4077" />
+  <Project Path="QLyDeThi.DTO/QLyDeThi.DTO.csproj" Id="7362006f-35b1-40b6-b7f7-cfd6e8cc7d03" />
   <Project Path="QLyDeThi/QLyDeThi.csproj" />
 </Solution>
