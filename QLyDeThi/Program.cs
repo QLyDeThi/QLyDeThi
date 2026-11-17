@@ -16,20 +16,24 @@ builder.Services.AddDbContext<QuanLyCauHoiContext>(options =>
 
 // 3. Đăng ký Repository (DAL)
 builder.Services.AddScoped<KiemTraRepository>();
+builder.Services.AddScoped<NguoiDungRepository>();
 
 // 4. Đăng ký Service (BLL)
 builder.Services.AddScoped<KiemTraService>();
+builder.Services.AddScoped<NguoiDungService>();
 
-// 5. Đăng ký Controller và OpenAPI
+// 5. Đăng ký Controller và Swagger
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// 6. Cấu hình HTTP pipeline
+// 6. Cấu hình Swagger
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();

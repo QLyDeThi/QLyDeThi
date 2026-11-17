@@ -1,0 +1,132 @@
+﻿using QLyDeThi.DAL.Repositories;
+using QLyDeThi.DTO.NguoiDung;
+using QLyDeThi.DAL.Entities;
+
+namespace QLyDeThi.BLL.Services
+{
+    public class NguoiDungService
+    {
+        private readonly NguoiDungRepository _repository;
+
+        public NguoiDungService(NguoiDungRepository repository)
+        {
+            _repository = repository;
+        }
+
+        // Lấy danh sách người dùng
+        public async Task<List<NguoiDungDTO>> LayDanhSachAsync()
+        {
+            var danhSach = await _repository.LayDanhSachAsync();
+
+            return danhSach.Select(x => new NguoiDungDTO
+            {
+                Id = x.Id,
+                MaNguoiDung = x.MaNguoiDung,
+                TenDangNhap = x.TenDangNhap,
+                HoTen = x.HoTen,
+                Email = x.Email,
+                SoDienThoai = x.SoDienThoai,
+                VaiTro = x.VaiTro,
+                HoatDong = x.HoatDong,
+                BatDoiMatKhau = x.BatDoiMatKhau,
+                NgayTao = x.NgayTao
+            }).ToList();
+        }
+
+        // Lấy thông tin người dùng theo ID
+        public async Task<NguoiDungDTO?> LayTheoIdAsync(int id)
+        {
+            var nguoiDung = await _repository.LayTheoIdAsync(id);
+
+            if (nguoiDung == null)
+            {
+                return null;
+            }
+
+            return new NguoiDungDTO
+            {
+                Id = nguoiDung.Id,
+                MaNguoiDung = nguoiDung.MaNguoiDung,
+                TenDangNhap = nguoiDung.TenDangNhap,
+                HoTen = nguoiDung.HoTen,
+                Email = nguoiDung.Email,
+                SoDienThoai = nguoiDung.SoDienThoai,
+                VaiTro = nguoiDung.VaiTro,
+                HoatDong = nguoiDung.HoatDong,
+                BatDoiMatKhau = nguoiDung.BatDoiMatKhau,
+                NgayTao = nguoiDung.NgayTao
+            };
+        }
+        // Thêm người dùng mới
+        public async Task<(bool ThanhCong, string ThongBao)> ThemAsync(
+            TaoNguoiDungDTO dto)
+        {
+            // 1. Kiểm tra dữ liệu bắt buộc
+            if (string.IsNullOrWhiteSpace(dto.MaNguoiDung) ||
+                string.IsNullOrWhiteSpace(dto.TenDangNhap) ||
+                string.IsNullOrWhiteSpace(dto.MatKhau) ||
+                string.IsNullOrWhiteSpace(dto.HoTen) ||
+                string.IsNullOrWhiteSpace(dto.Email) ||
+                string.IsNullOrWhiteSpace(dto.VaiTro))
+            {
+                return (false, "Vui lòng nhập đầy đủ thông tin bắt buộc!");
+            }
+
+            // 2. Kiểm tra mã người dùng
+            if (await _repository.KiemTraMaNguoiDungAsync(dto.MaNguoiDung))
+            {
+                return (false, "Mã người dùng đã tồn tại!");
+            }
+
+            // 3. Kiểm tra tên đăng nhập
+            if (await _repository.KiemTraTenDangNhapAsync(dto.TenDangNhap))
+            {
+                return (false, "Tên đăng nhập đã tồn tại!");
+            }
+
+            // 4. Kiểm tra email
+            if (await _repository.KiemTraEmailAsync(dto.Email))
+            {
+                return (false, "Email đã tồn tại!");
+            }
+
+            // 5. Kiểm tra vai trò hợp lệ
+            var vaiTroHopLe = new[]
+            {
+                "QuanTriVien",
+                "GiaoVien",
+                "TruongBoMon",
+                "BoKhaoThi"
+            };
+
+            if (!vaiTroHopLe.Contains(dto.VaiTro))
+            {
+                return (false, "Vai trò không hợp lệ!");
+            }
+
+            // 6. Mã hóa mật khẩu
+            string matKhauMaHoa =
+                BCrypt.Net.BCrypt.HashPassword(dto.MatKhau);
+
+            // 7. Tạo đối tượng người dùng
+            var nguoiDung = new Nguoidung
+            {
+                MaNguoiDung = dto.MaNguoiDung.Trim(),
+                TenDangNhap = dto.TenDangNhap.Trim(),
+                MatKhauMaHoa = matKhauMaHoa,
+                HoTen = dto.HoTen.Trim(),
+                Email = dto.Email.Trim(),
+                SoDienThoai = dto.SoDienThoai,
+                VaiTro = dto.VaiTro,
+                HoatDong = true,
+                BatDoiMatKhau = false,
+                NgayTao = DateTime.Now
+            };
+
+            // 8. Lưu vào database
+            await _repository.ThemAsync(nguoiDung);
+
+            return (true, "Thêm người dùng thành công!");
+        }
+    }
+}

@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\QLyDeThi.DAL\QLyDeThi.DAL.csproj" />
     <ProjectReference Include="..\QLyDeThi.DTO\QLyDeThi.DTO.csproj" />
   </ItemGroup>
