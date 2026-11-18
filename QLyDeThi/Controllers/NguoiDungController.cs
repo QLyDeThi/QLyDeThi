@@ -67,5 +67,41 @@ namespace QLyDeThi.Controllers
                 thongBao = ketQua.ThongBao
             });
         }
+
+        // PUT: api/NguoiDung/1
+        [HttpPut("{id}")]
+        public async Task<IActionResult> CapNhat(
+            int id,
+            [FromBody] CapNhatNguoiDungDTO dto)
+        {
+            var ketQua = await _service.CapNhatAsync(id, dto);
+
+            // Không tìm thấy người dùng
+            if (ketQua.KhongTimThay)
+            {
+                return NotFound(new
+                {
+                    thanhCong = false,
+                    thongBao = ketQua.ThongBao
+                });
+            }
+
+            // Cập nhật thất bại do dữ liệu không hợp lệ
+            if (!ketQua.ThanhCong)
+            {
+                return BadRequest(new
+                {
+                    thanhCong = false,
+                    thongBao = ketQua.ThongBao
+                });
+            }
+
+            // Cập nhật thành công
+            return Ok(new
+            {
+                thanhCong = true,
+                thongBao = ketQua.ThongBao
+            });
+        }
     }
 }

@@ -50,6 +50,13 @@ namespace QLyDeThi.DAL.Repositories
                 .AnyAsync(x => x.Email == email);
         }
 
+        // Kiểm tra email đã được người dùng khác sử dụng chưa
+        public async Task<bool> KiemTraEmailAsync(string email, int idNguoiDung)
+        {
+            return await _context.Nguoidungs
+                .AnyAsync(x => x.Email == email && x.Id != idNguoiDung);
+        }
+
         // Thêm người dùng
         public async Task ThemAsync(Nguoidung nguoidung)
         {

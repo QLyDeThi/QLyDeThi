@@ -57,6 +57,7 @@ namespace QLyDeThi.BLL.Services
                 NgayTao = nguoiDung.NgayTao
             };
         }
+
         // Thêm người dùng mới
         public async Task<(bool ThanhCong, string ThongBao)> ThemAsync(
             TaoNguoiDungDTO dto)
@@ -127,6 +128,69 @@ namespace QLyDeThi.BLL.Services
             await _repository.ThemAsync(nguoiDung);
 
             return (true, "Thêm người dùng thành công!");
+        }
+
+        // Cập nhật thông tin người dùng
+        public async Task<(bool ThanhCong, string ThongBao, bool KhongTimThay)>
+            CapNhatAsync(int id, CapNhatNguoiDungDTO dto)
+        {
+            // 1. Kiểm tra người dùng có tồn tại không
+            var nguoiDung = await _repository.LayTheoIdAsync(id);
+
+            if (nguoiDung == null)
+            {
+                return (false, "Không tìm thấy người dùng!", true);
+            }
+
+            // 2. Kiểm tra thông tin bắt buộc
+            if (string.IsNullOrWhiteSpace(dto.HoTen) ||
+                string.IsNullOrWhiteSpace(dto.Email) ||
+                string.IsNullOrWhiteSpace(dto.VaiTro))
+            {
+                return (false, "Vui lòng nhập đầy đủ thông tin bắt buộc!", false);
+            }
+
+            // 3. Kiểm tra email có bị người khác sử dụng không
+            if (await _repository.KiemTraEmailAsync(dto.Email.Trim(), id))
+            {
+                return (false, "Email đã được người dùng khác sử dụng!", false);
+            }
+
+            // 4. Kiểm tra vai trò hợp lệ
+            var vaiTroHopLe = new[]
+            {
+                "QuanTriVien",
+                "GiaoVien",
+                "TruongBoMon",
+                "BoKhaoThi"
+            };
+
+            if (!vaiTroHopLe.Contains(dto.VaiTro))
+            {
+                return (false, "Vai trò không hợp lệ!", false);
+            }
+
+            // 5. Cập nhật thông tin
+            nguoiDung.HoTen = dto.HoTen.Trim();
+            nguoiDung.Email = dto.Email.Trim();
+            nguoiDung.SoDienThoai = dto.SoDienThoai;
+            nguoiDung.VaiTro = dto.VaiTro;
+
+            // Chỉ cập nhật nếu DTO có truyền giá trị
+            if (dto.HoatDong.HasValue)
+            {
+                nguoiDung.HoatDong = dto.HoatDong.Value;
+            }
+
+            if (dto.BatDoiMatKhau.HasValue)
+            {
+                nguoiDung.BatDoiMatKhau = dto.BatDoiMatKhau.Value;
+            }
+
+            // 6. Lưu thay đổi xuống database
+            await _repository.CapNhatAsync(nguoiDung);
+
+            return (true, "Cập nhật người dùng thành công!", false);
         }
     }
 }
