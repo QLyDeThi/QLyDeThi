@@ -192,5 +192,32 @@ namespace QLyDeThi.BLL.Services
 
             return (true, "Cập nhật người dùng thành công!", false);
         }
+
+        // Khóa hoặc mở khóa tài khoản
+        public async Task<(bool ThanhCong, string ThongBao)>
+            CapNhatTrangThaiAsync(int id, bool hoatDong)
+        {
+            // 1. Kiểm tra người dùng có tồn tại không
+            var nguoiDung = await _repository.LayTheoIdAsync(id);
+
+            if (nguoiDung == null)
+            {
+                return (false, "Không tìm thấy người dùng!");
+            }
+
+            // 2. Cập nhật trạng thái tài khoản
+            nguoiDung.HoatDong = hoatDong;
+
+            // 3. Lưu xuống database
+            await _repository.CapNhatAsync(nguoiDung);
+
+            // 4. Trả về kết quả
+            if (hoatDong)
+            {
+                return (true, "Mở khóa tài khoản thành công!");
+            }
+
+            return (true, "Khóa tài khoản thành công!");
+        }
     }
 }

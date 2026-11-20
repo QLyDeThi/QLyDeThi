@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using QLyDeThi.BLL.Services;
 using QLyDeThi.DTO.NguoiDung;
+using Microsoft.AspNetCore.Authorization;
 
 namespace QLyDeThi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = "QuanTriVien")] // Chỉ cho phép quản trị viên.
     public class NguoiDungController : ControllerBase
     {
         private readonly NguoiDungService _service;
@@ -97,6 +99,50 @@ namespace QLyDeThi.Controllers
             }
 
             // Cập nhật thành công
+            return Ok(new
+            {
+                thanhCong = true,
+                thongBao = ketQua.ThongBao
+            });
+        }
+
+        // khoá tài khoản
+        [HttpPatch("{id}/khoa")]
+        public async Task<IActionResult> KhoaTaiKhoan(int id)
+        {
+            var ketQua = await _service.CapNhatTrangThaiAsync(id, false);
+
+            if (!ketQua.ThanhCong)
+            {
+                return NotFound(new
+                {
+                    thanhCong = false,
+                    thongBao = ketQua.ThongBao
+                });
+            }
+
+            return Ok(new
+            {
+                thanhCong = true,
+                thongBao = ketQua.ThongBao
+            });
+        }
+
+        // mở khoá tài khoản
+        [HttpPatch("{id}/mo-khoa")]
+        public async Task<IActionResult> MoKhoaTaiKhoan(int id)
+        {
+            var ketQua = await _service.CapNhatTrangThaiAsync(id, true);
+
+            if (!ketQua.ThanhCong)
+            {
+                return NotFound(new
+                {
+                    thanhCong = false,
+                    thongBao = ketQua.ThongBao
+                });
+            }
+
             return Ok(new
             {
                 thanhCong = true,

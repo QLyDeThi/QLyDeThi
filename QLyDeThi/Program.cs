@@ -1,8 +1,13 @@
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+
+using QLyDeThi.BLL.Services;
 using QLyDeThi.DAL.Data;
 using QLyDeThi.DAL.Repositories;
-using QLyDeThi.BLL.Services;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,30 +19,88 @@ var connectionString = builder.Configuration
 builder.Services.AddDbContext<QuanLyCauHoiContext>(options =>
     options.UseMySQL(connectionString!));
 
-// 3. Đăng ký Repository (DAL)
+// 3. Repository
 builder.Services.AddScoped<KiemTraRepository>();
 builder.Services.AddScoped<NguoiDungRepository>();
-
-// 4. Đăng ký Service (BLL)
+builder.Services.AddScoped<MonHocRepository>();
+builder.Services.AddScoped<PhanCongMonHocRepository>();
+builder.Services.AddScoped<ChuongRepository>();
+// 4. Services
 builder.Services.AddScoped<KiemTraService>();
 builder.Services.AddScoped<NguoiDungService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<MonHocService>();
+builder.Services.AddScoped<PhanCongMonHocService>();
+builder.Services.AddScoped<ChuongService>();
 
-// 5. Đăng ký Controller và Swagger
+// 5. Cấu hình xác thực JWT
+var jwtKey = builder.Configuration["Jwt:Key"]!;
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey)),
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    // Khai báo xác thực JWT Bearer
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Description = "Nhập JWT Token vào đây.",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header
+    });
+
+    // Đăng ký yêu cầu xác thực JWT
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
+});
+
 
 var app = builder.Build();
 
-// 6. Cấu hình Swagger
+// 7. Cấu hình Swagger
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+// 8. Cấu hình Middleware
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 app.UseAuthorization();
+
+// 9. Ánh xạ Controller
 app.MapControllers();
 
 app.Run();
