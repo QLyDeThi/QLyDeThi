@@ -45,6 +45,7 @@ namespace QLyDeThi.DAL.Repositories
                 .Include(x => x.Matrandes)
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
+
         // Kiểm tra môn học có tồn tại không
         public async Task<bool> KiemTraMonHocAsync(int monHocId)
         {
