@@ -31,6 +31,7 @@ builder.Services.AddScoped<DethiRepository>();
 =======
 builder.Services.AddScoped<DapAnRepository>();
 >>>>>>> 2295a73ac9d7cfe33a698a778479b152f35abf4c
+builder.Services.AddScoped<DapAnRepository>();
 
 // 4. Services
 builder.Services.AddScoped<KiemTraService>();
@@ -45,6 +46,7 @@ builder.Services.AddScoped<DethiService>();
 =======
 builder.Services.AddScoped<DapAnService>();
 >>>>>>> 2295a73ac9d7cfe33a698a778479b152f35abf4c
+builder.Services.AddScoped<DapAnService>();
 
 // 5. Cấu hình xác thực JWT
 var jwtKey = builder.Configuration["Jwt:Key"]!;
