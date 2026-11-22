@@ -105,5 +105,17 @@ namespace QLyDeThi.DAL.Repositories
             _context.Cauhois.Remove(cauHoi);
             await _context.SaveChangesAsync();
         }
+        // Lấy danh sách câu hỏi được chọn để tạo đề thi
+        public async Task<List<Cauhoi>> LayTheoDanhSachIdAsync(
+            List<int> danhSachId, int monHocId)
+        {
+            return await _context.Cauhois
+                .Where(x =>
+                    danhSachId.Contains(x.Id) &&
+                    x.MonHocId == monHocId &&
+                    !x.DaAn)
+                .AsNoTracking()
+                .ToListAsync();
+        }
     }
 }
