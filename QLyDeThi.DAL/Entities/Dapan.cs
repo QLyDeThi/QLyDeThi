@@ -14,4 +14,6 @@ public partial class Dapan
     public bool LaDapAnDung { get; set; }
 
     public virtual Cauhoi CauHoi { get; set; } = null!;
+
+    public decimal Diem { get; set; }
 }
