@@ -26,6 +26,7 @@ builder.Services.AddScoped<MonHocRepository>();
 builder.Services.AddScoped<PhanCongMonHocRepository>();
 builder.Services.AddScoped<ChuongRepository>();
 builder.Services.AddScoped<CauHoiRepository>();
+builder.Services.AddScoped<DethiRepository>();
 builder.Services.AddScoped<DapAnRepository>();
 
 // 4. Services
@@ -36,6 +37,7 @@ builder.Services.AddScoped<MonHocService>();
 builder.Services.AddScoped<PhanCongMonHocService>();
 builder.Services.AddScoped<ChuongService>();
 builder.Services.AddScoped<CauHoiService>();
+builder.Services.AddScoped<DethiService>();
 builder.Services.AddScoped<DapAnService>();
 
 // 5. Cấu hình xác thực JWT
