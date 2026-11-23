@@ -5,21 +5,28 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
 using QLyDeThi.BLL.Services;
+using QLyDeThi.BLL.Settings;
 using QLyDeThi.DAL.Data;
 using QLyDeThi.DAL.Repositories;
+
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Đọc chuỗi kết nối MySQL
+// 1. Đọc cấu hình Email SMTP từ User Secrets
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection("EmailSettings")
+);
+
+// 2. Đọc chuỗi kết nối MySQL
 var connectionString = builder.Configuration
     .GetConnectionString("MySqlConnection");
 
-// 2. Đăng ký DbContext
+// 3. Đăng ký DbContext
 builder.Services.AddDbContext<QuanLyCauHoiContext>(options =>
     options.UseMySQL(connectionString!));
 
-// 3. Repository
+// 4. Repository
 builder.Services.AddScoped<KiemTraRepository>();
 builder.Services.AddScoped<NguoiDungRepository>();
 builder.Services.AddScoped<MonHocRepository>();
@@ -28,7 +35,7 @@ builder.Services.AddScoped<ChuongRepository>();
 builder.Services.AddScoped<CauHoiRepository>();
 builder.Services.AddScoped<DapAnRepository>();
 
-// 4. Services
+// 5. Services
 builder.Services.AddScoped<KiemTraService>();
 builder.Services.AddScoped<NguoiDungService>();
 builder.Services.AddScoped<AuthService>();
@@ -38,7 +45,10 @@ builder.Services.AddScoped<ChuongService>();
 builder.Services.AddScoped<CauHoiService>();
 builder.Services.AddScoped<DapAnService>();
 
-// 5. Cấu hình xác thực JWT
+// 6. Đăng ký Email Service
+builder.Services.AddScoped<IEmailService, EmailService>();
+
+// 7. Cấu hình xác thực JWT
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 var jwtAudience = builder.Configuration["Jwt:Audience"];
@@ -64,7 +74,6 @@ builder.Services
         };
     });
 
-
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
@@ -89,23 +98,22 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-
 var app = builder.Build();
 
-// 7. Cấu hình Swagger
+// 8. Cấu hình Swagger
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// 8. Cấu hình Middleware
+// 9. Cấu hình Middleware
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-// 9. Ánh xạ Controller
+// 10. Ánh xạ Controller
 app.MapControllers();
 
 app.Run();
