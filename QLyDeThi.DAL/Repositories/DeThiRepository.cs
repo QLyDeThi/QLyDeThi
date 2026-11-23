@@ -25,6 +25,19 @@ namespace QLyDeThi.DAL.Repositories
                 .ToListAsync();
         }
 
+        // Lấy danh sách đề thi theo các môn học được phân công
+        public async Task<List<Dethi>> LayTheoDanhSachMonHocAsync(
+            List<int> danhSachMonHocId)
+        {
+            return await _context.Dethis
+                .Include(x => x.MonHoc)
+                .Include(x => x.NguoiTao)
+                .Include(x => x.NguoiDuyet)
+                .Where(x => danhSachMonHocId.Contains(x.MonHocId))
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
         // Lấy đề thi theo ID
         public async Task<Dethi?> LayTheoIdAsync(int id)
         {
@@ -137,6 +150,45 @@ namespace QLyDeThi.DAL.Repositories
             }
         }
 
+
+        // Thay thế danh sách câu hỏi của một đề thi
+        public async Task ThayTheDanhSachCauHoiAsync(
+            int deThiId,
+            List<Cauhoidethi> danhSachCauHoi)
+        {
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                // Lấy danh sách câu hỏi hiện tại của đề
+                var danhSachCu = await _context.Cauhoidethis
+                    .Where(x => x.DeThiId == deThiId)
+                    .ToListAsync();
+
+                // Xóa danh sách cũ
+                _context.Cauhoidethis.RemoveRange(danhSachCu);
+                await _context.SaveChangesAsync();
+
+                // Gán ID đề thi cho từng câu hỏi mới
+                foreach (var item in danhSachCauHoi)
+                {
+                    item.DeThiId = deThiId;
+                }
+
+                // Thêm danh sách câu hỏi mới
+                await _context.Cauhoidethis.AddRangeAsync(danhSachCauHoi);
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
         // Kiểm tra người dùng có phải người tạo đề thi hay không
         public async Task<bool> KiemTraNguoiTaoAsync(
             int deThiId, int nguoiDungId)
@@ -144,6 +196,13 @@ namespace QLyDeThi.DAL.Repositories
             return await _context.Dethis.AnyAsync(x =>
                 x.Id == deThiId &&
                 x.NguoiTaoId == nguoiDungId);
+        }
+
+        // Kiểm tra đề thi đã có câu hỏi hay chưa
+        public async Task<bool> KiemTraCoCauHoiAsync(int deThiId)
+        {
+            return await _context.Cauhoidethis
+                .AnyAsync(x => x.DeThiId == deThiId);
         }
     }
 }

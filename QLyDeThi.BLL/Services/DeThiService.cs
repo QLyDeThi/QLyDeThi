@@ -11,15 +11,17 @@ namespace QLyDeThi.BLL.Services
         private readonly DethiRepository _repository;
         private readonly CauHoiRepository _cauHoiRepository;
         private readonly PhanCongMonHocRepository _phanCongRepository;
-
+        private readonly MaTranDeRepository _maTranDeRepository;
         public DethiService(
-            DethiRepository repository,
-            CauHoiRepository cauHoiRepository,
-            PhanCongMonHocRepository phanCongRepository)
+             DethiRepository repository,
+             CauHoiRepository cauHoiRepository,
+             PhanCongMonHocRepository phanCongRepository,
+             MaTranDeRepository maTranDeRepository)
         {
             _repository = repository;
             _cauHoiRepository = cauHoiRepository;
             _phanCongRepository = phanCongRepository;
+            _maTranDeRepository = maTranDeRepository;
         }
 
         // Chuyển Entity sang DTO
@@ -42,17 +44,51 @@ namespace QLyDeThi.BLL.Services
             };
         }
 
-        // Lấy danh sách đề thi
-        public async Task<List<DethiDTO>> LayDanhSachAsync()
+        // Lấy danh sách đề thi theo vai trò
+        public async Task<(bool ThanhCong, string ThongBao, List<DethiDTO> DuLieu)>
+            LayDanhSachAsync(int nguoiDungId, string vaiTro)
         {
-            var danhSach = await _repository.LayDanhSachAsync();
+            List<Dethi> danhSach;
 
-            return danhSach.Select(ChuyenSangDTO).ToList();
+            switch (vaiTro)
+            {
+                case "GiaoVien":
+                    danhSach = await _repository.LayTheoNguoiTaoIdAsync(
+                        nguoiDungId);
+                    break;
+                case "TruongBoMon":
+                    var nguoiDung = await _phanCongRepository
+                        .LayTheoNguoiDungIdAsync(nguoiDungId);
+
+                    if (nguoiDung == null)
+                    {
+                        return (false, "Không tìm thấy tài khoản.", new List<DethiDTO>());
+                    }
+
+                    var danhSachMonHocId = nguoiDung.MonHocs
+                        .Select(x => x.Id)
+                        .ToList();
+
+                    danhSach = await _repository
+                        .LayTheoDanhSachMonHocAsync(danhSachMonHocId);
+                    break;
+
+                case "BoKhaoThi":
+                    danhSach = await _repository.LayDanhSachAsync();
+                    break;
+
+                default:
+                    return (false, "Bạn không có quyền xem danh sách đề thi.",
+                        new List<DethiDTO>());
+            }
+
+            return (true, "Lấy danh sách đề thi thành công.",
+                danhSach.Select(ChuyenSangDTO).ToList());
         }
 
-        // Lấy đề thi theo ID
+        // Lấy đề thi theo ID và kiểm tra quyền xem
         public async Task<(bool ThanhCong, string ThongBao, DethiDTO? DuLieu)>
-            LayTheoIdAsync(int id)
+            LayTheoIdAsync(int id, int nguoiDungId, string vaiTro)
         {
             var deThi = await _repository.LayTheoIdAsync(id);
 
@@ -61,38 +97,239 @@ namespace QLyDeThi.BLL.Services
                 return (false, "Không tìm thấy đề thi.", null);
             }
 
+            bool coQuyen = false;
+
+            switch (vaiTro)
+            {
+                case "GiaoVien":
+                    coQuyen = deThi.NguoiTaoId == nguoiDungId;
+                    break;
+
+                case "TruongBoMon":
+                    coQuyen = await _phanCongRepository.KiemTraPhanCongAsync(
+                        nguoiDungId, deThi.MonHocId);
+                    break;
+
+                case "BoKhaoThi":
+                    coQuyen = true;
+                    break;
+            }
+
+            if (!coQuyen)
+            {
+                return (false, "Bạn không có quyền xem đề thi này.", null);
+            }
+
             return (true, "Lấy thông tin đề thi thành công.",
                 ChuyenSangDTO(deThi));
         }
 
-        // Lấy danh sách đề thi theo môn học
-        public async Task<List<DethiDTO>> LayTheoMonHocIdAsync(
-            int monHocId)
+        // Lấy danh sách đề thi theo môn học và kiểm tra quyền
+        public async Task<(
+            bool ThanhCong,
+            string ThongBao,
+            List<DethiDTO> DuLieu)> LayTheoMonHocIdAsync(
+                int monHocId,
+                int nguoiDungId,
+                string vaiTro)
         {
-            var danhSach =
-                await _repository.LayTheoMonHocIdAsync(monHocId);
+            if (monHocId <= 0)
+            {
+                return (
+                    false,
+                    "Môn học không hợp lệ.",
+                    new List<DethiDTO>());
+            }
 
-            return danhSach.Select(ChuyenSangDTO).ToList();
+            // Giáo viên chỉ xem đề thi do mình tạo
+            if (vaiTro == "GiaoVien")
+            {
+                var danhSach = await _repository
+                    .LayTheoMonHocIdAsync(monHocId);
+
+                danhSach = danhSach
+                    .Where(x => x.NguoiTaoId == nguoiDungId)
+                    .ToList();
+
+                return (
+                    true,
+                    "Lấy danh sách đề thi thành công.",
+                    danhSach.Select(ChuyenSangDTO).ToList());
+            }
+
+            // Trưởng bộ môn chỉ xem môn học được phân công
+            if (vaiTro == "TruongBoMon")
+            {
+                var duocPhanCong = await _phanCongRepository
+                    .KiemTraPhanCongAsync(nguoiDungId, monHocId);
+
+                if (!duocPhanCong)
+                {
+                    return (
+                        false,
+                        "Bạn không được phân công môn học này.",
+                        new List<DethiDTO>());
+                }
+            }
+            else if (vaiTro != "BoKhaoThi")
+            {
+                return (
+                    false,
+                    "Bạn không có quyền xem đề thi.",
+                    new List<DethiDTO>());
+            }
+
+            // Trưởng bộ môn đã được kiểm tra phân công,
+            // Bộ khảo thí được xem tất cả đề thi của môn học.
+            var danhSachDeThi = await _repository
+                .LayTheoMonHocIdAsync(monHocId);
+
+            return (
+                true,
+                "Lấy danh sách đề thi thành công.",
+                danhSachDeThi.Select(ChuyenSangDTO).ToList());
         }
 
-        // Lấy danh sách đề thi theo người tạo
-        public async Task<List<DethiDTO>> LayTheoNguoiTaoIdAsync(
-            int nguoiTaoId)
+        // Lấy danh sách đề thi theo người tạo và kiểm tra quyền
+        public async Task<(
+            bool ThanhCong,
+            string ThongBao,
+            List<DethiDTO> DuLieu)> LayTheoNguoiTaoIdAsync(
+                int nguoiTaoId,
+                int nguoiDungId,
+                string vaiTro)
         {
-            var danhSach =
-                await _repository.LayTheoNguoiTaoIdAsync(nguoiTaoId);
+            if (nguoiTaoId <= 0)
+            {
+                return (
+                    false,
+                    "Người tạo không hợp lệ.",
+                    new List<DethiDTO>());
+            }
 
-            return danhSach.Select(ChuyenSangDTO).ToList();
+            // Giáo viên chỉ được xem đề thi của chính mình
+            if (vaiTro == "GiaoVien")
+            {
+                if (nguoiTaoId != nguoiDungId)
+                {
+                    return (
+                        false,
+                        "Bạn không có quyền xem đề thi của người khác.",
+                        new List<DethiDTO>());
+                }
+            }
+            // Trưởng bộ môn và Bộ khảo thí được truy vấn theo người tạo
+            else if (vaiTro != "TruongBoMon" &&
+                     vaiTro != "BoKhaoThi")
+            {
+                return (
+                    false,
+                    "Bạn không có quyền xem đề thi.",
+                    new List<DethiDTO>());
+            }
+
+            var danhSach = await _repository
+                .LayTheoNguoiTaoIdAsync(nguoiTaoId);
+
+            // Trưởng bộ môn chỉ được xem đề thi thuộc môn được phân công
+            if (vaiTro == "TruongBoMon")
+            {
+                var nguoiDung = await _phanCongRepository
+                    .LayTheoNguoiDungIdAsync(nguoiDungId);
+
+                if (nguoiDung == null)
+                {
+                    return (
+                        false,
+                        "Không tìm thấy tài khoản.",
+                        new List<DethiDTO>());
+                }
+
+                var danhSachMonHocId = nguoiDung.MonHocs
+                    .Select(x => x.Id)
+                    .ToList();
+
+                danhSach = danhSach
+                    .Where(x => danhSachMonHocId.Contains(x.MonHocId))
+                    .ToList();
+            }
+
+            return (
+                true,
+                "Lấy danh sách đề thi thành công.",
+                danhSach.Select(ChuyenSangDTO).ToList());
         }
 
-        // Lấy danh sách đề thi theo trạng thái
-        public async Task<List<DethiDTO>> LayTheoTrangThaiAsync(
-            string trangThai)
+        // Lấy danh sách đề thi theo trạng thái và kiểm tra quyền
+        public async Task<(
+            bool ThanhCong,
+            string ThongBao,
+            List<DethiDTO> DuLieu)> LayTheoTrangThaiAsync(
+                string trangThai,
+                int nguoiDungId,
+                string vaiTro)
         {
-            var danhSach =
-                await _repository.LayTheoTrangThaiAsync(trangThai);
+            if (string.IsNullOrWhiteSpace(trangThai))
+            {
+                return (
+                    false,
+                    "Trạng thái không hợp lệ.",
+                    new List<DethiDTO>());
+            }
 
-            return danhSach.Select(ChuyenSangDTO).ToList();
+            List<Dethi> danhSach;
+
+            switch (vaiTro)
+            {
+                case "GiaoVien":
+                    danhSach = await _repository
+                        .LayTheoTrangThaiAsync(trangThai);
+
+                    danhSach = danhSach
+                        .Where(x => x.NguoiTaoId == nguoiDungId)
+                        .ToList();
+                    break;
+
+                case "TruongBoMon":
+                    var nguoiDung = await _phanCongRepository
+                        .LayTheoNguoiDungIdAsync(nguoiDungId);
+
+                    if (nguoiDung == null)
+                    {
+                        return (
+                            false,
+                            "Không tìm thấy tài khoản.",
+                            new List<DethiDTO>());
+                    }
+
+                    var danhSachMonHocId = nguoiDung.MonHocs
+                        .Select(x => x.Id)
+                        .ToList();
+
+                    danhSach = await _repository
+                        .LayTheoTrangThaiAsync(trangThai);
+
+                    danhSach = danhSach
+                        .Where(x => danhSachMonHocId.Contains(x.MonHocId))
+                        .ToList();
+                    break;
+
+                case "BoKhaoThi":
+                    danhSach = await _repository
+                        .LayTheoTrangThaiAsync(trangThai);
+                    break;
+
+                default:
+                    return (
+                        false,
+                        "Bạn không có quyền xem đề thi.",
+                        new List<DethiDTO>());
+            }
+
+            return (
+                true,
+                "Lấy danh sách đề thi thành công.",
+                danhSach.Select(ChuyenSangDTO).ToList());
         }
 
         // Thêm đề thi
@@ -158,44 +395,85 @@ namespace QLyDeThi.BLL.Services
             return (true, "Tạo đề thi thành công.");
         }
 
+
         // Cập nhật đề thi
         public async Task<(bool ThanhCong, string ThongBao)> CapNhatAsync(
-            int id, CapNhatDethiDTO dto)
+            int id,
+            CapNhatDethiDTO dto,
+            int nguoiDungId)
         {
+            // 1. Kiểm tra đề thi tồn tại
             var deThi = await _repository.LayTheoIdAsync(id);
 
             if (deThi == null)
-            {
                 return (false, "Không tìm thấy đề thi.");
-            }
 
+            // 2. Kiểm tra người tạo
+            if (deThi.NguoiTaoId != nguoiDungId)
+                return (false, "Bạn không phải người tạo đề thi này.");
+
+            // 3. Chỉ cập nhật đề thi Draft
+            if (deThi.TrangThai != "Draft")
+                return (false, "Chỉ được cập nhật đề thi ở trạng thái Draft.");
+
+            // 4. Kiểm tra tiêu đề
             if (string.IsNullOrWhiteSpace(dto.TieuDe))
-            {
                 return (false, "Tiêu đề đề thi không được để trống.");
-            }
 
-            if (dto.MonHocId <= 0)
-            {
-                return (false, "Vui lòng chọn môn học.");
-            }
+            if (dto.TieuDe.Trim().Length > 200)
+                return (false, "Tiêu đề không được vượt quá 200 ký tự.");
 
+            // 5. Kiểm tra thời gian làm bài
             if (dto.ThoiGianLam <= 0)
-            {
                 return (false, "Thời gian làm bài phải lớn hơn 0.");
-            }
+
+            // 6. Kiểm tra dữ liệu môn học, tổng điểm và cách tạo
+            if (dto.MonHocId <= 0)
+                return (false, "Vui lòng chọn môn học.");
 
             if (dto.TongDiem <= 0)
-            {
                 return (false, "Tổng điểm phải lớn hơn 0.");
-            }
 
             var cachTao = dto.CachTao?.Trim();
 
             if (cachTao != "Manual" && cachTao != "Random")
-            {
                 return (false, "Cách tạo đề chỉ được là Manual hoặc Random.");
+
+            // 7. Kiểm tra đề đã có ma trận hoặc câu hỏi chưa
+            var danhSachMaTran = await _maTranDeRepository
+                .LayTheoDeThiIdAsync(id);
+
+            bool daCoMaTran = danhSachMaTran.Any();
+
+            bool daCoCauHoi = await _repository
+                .KiemTraCoCauHoiAsync(id);
+
+            bool daCoDuLieu = daCoMaTran || daCoCauHoi;
+
+            // 8. Nếu đã có dữ liệu thì không cho đổi cấu hình đề
+            if (daCoDuLieu)
+            {
+                if (dto.MonHocId != deThi.MonHocId)
+                    return (false,
+                        "Không thể đổi môn học vì đề thi đã có ma trận hoặc câu hỏi.");
+
+                if (cachTao != deThi.CachTao)
+                    return (false,
+                        "Không thể đổi cách tạo vì đề thi đã có ma trận hoặc câu hỏi.");
+
+                if (dto.TongDiem != deThi.TongDiem)
+                    return (false,
+                        "Không thể đổi tổng điểm vì đề thi đã có ma trận hoặc câu hỏi.");
             }
 
+            // 9. Kiểm tra giáo viên được phân công môn học
+            var duocPhanCong = await _phanCongRepository
+                .KiemTraPhanCongAsync(nguoiDungId, dto.MonHocId);
+
+            if (!duocPhanCong)
+                return (false, "Bạn chưa được phân công môn học này.");
+
+            // 10. Cập nhật thông tin
             deThi.MonHocId = dto.MonHocId;
             deThi.TieuDe = dto.TieuDe.Trim();
             deThi.ThoiGianLam = dto.ThoiGianLam;
@@ -207,23 +485,30 @@ namespace QLyDeThi.BLL.Services
             return (true, "Cập nhật đề thi thành công.");
         }
 
+
         // Xóa đề thi
         public async Task<(bool ThanhCong, string ThongBao)> XoaAsync(
-            int id)
+            int id,
+            int nguoiDungId)
         {
             var deThi = await _repository.LayTheoIdAsync(id);
 
             if (deThi == null)
-            {
                 return (false, "Không tìm thấy đề thi.");
-            }
+
+            if (deThi.NguoiTaoId != nguoiDungId)
+                return (false, "Bạn không phải người tạo đề thi này.");
+
+            if (deThi.TrangThai != "Draft")
+                return (false, "Chỉ được xóa đề thi ở trạng thái Draft.");
 
             await _repository.XoaAsync(deThi);
 
             return (true, "Xóa đề thi thành công.");
         }
+
         public async Task<(bool ThanhCong, string ThongBao)>
-    ThemThuCongAsync(TaoDethiThuCongDTO dto, int nguoiTaoId)
+            ThemThuCongAsync(TaoDethiThuCongDTO dto, int nguoiTaoId)
         {
             if (dto.MonHocId <= 0)
                 return (false, "Môn học không hợp lệ.");
@@ -300,6 +585,103 @@ namespace QLyDeThi.BLL.Services
 
             return (true, "Tạo đề thi thủ công thành công.");
         }
-    }
 
+        public async Task<(bool ThanhCong, string ThongBao)> SinhDeTuDongAsync(
+            int deThiId,
+            int nguoiDungId)
+        {
+            // 1. Kiểm tra đề thi
+            var deThi = await _repository.LayTheoIdAsync(deThiId);
+
+            if (deThi == null)
+                return (false, "Không tìm thấy đề thi.");
+
+            // 2. Kiểm tra người tạo
+            if (deThi.NguoiTaoId != nguoiDungId)
+                return (false, "Bạn không phải người tạo đề thi này.");
+
+            // 3. Kiểm tra trạng thái
+            if (deThi.TrangThai != "Draft")
+                return (false, "Chỉ được sinh đề khi đề thi ở trạng thái Draft.");
+
+            // 4. Kiểm tra cách tạo
+            if (deThi.CachTao != "Random")
+                return (false, "Đề thi này không được thiết lập theo cách tạo tự động.");
+
+            // 5. Lấy ma trận đề
+            var danhSachMaTran = await _maTranDeRepository
+                .LayTheoDeThiIdAsync(deThiId);
+
+            if (danhSachMaTran == null || !danhSachMaTran.Any())
+                return (false, "Đề thi chưa có ma trận.");
+
+            // 6. Kiểm tra tổng điểm ma trận
+            decimal tongDiemMaTran = danhSachMaTran.Sum(
+                x => x.SoLuong * x.DiemMoiCau);
+
+            if (tongDiemMaTran != deThi.TongDiem)
+                return (false, "Tổng điểm ma trận phải bằng tổng điểm đề thi.");
+
+            // 7. Chuẩn bị danh sách câu hỏi được chọn
+            var danhSachLienKet = new List<Cauhoidethi>();
+            var danhSachIdDaChon = new HashSet<int>();
+
+            int thuTu = 1;
+
+            foreach (var dong in danhSachMaTran)
+            {
+                // Lấy câu hỏi phù hợp với dòng ma trận
+                var danhSachPhuHop = await _cauHoiRepository
+                    .LayTheoMaTranAsync(
+                        deThi.MonHocId,
+                        dong.ChuongId,
+                        dong.LoaiCauHoi,
+                        dong.DoKho);
+
+                // Kiểm tra số lượng câu hỏi
+                if (danhSachPhuHop.Count < dong.SoLuong)
+                {
+                    return (false,
+                        $"Chương {dong.ChuongId}, loại {dong.LoaiCauHoi}, " +
+                        $"độ khó {dong.DoKho} chỉ có {danhSachPhuHop.Count} câu, " +
+                        $"nhưng cần {dong.SoLuong} câu.");
+                }
+
+                // Chọn ngẫu nhiên
+                var danhSachDuocChon = danhSachPhuHop
+                    .Where(x => !danhSachIdDaChon.Contains(x.Id))
+                    .OrderBy(x => Guid.NewGuid())
+                    .Take(dong.SoLuong)
+                    .ToList();
+
+                if (danhSachDuocChon.Count < dong.SoLuong)
+                {
+                    return (false, "Không đủ câu hỏi khác nhau để sinh đề.");
+                }
+
+                // Đánh dấu câu hỏi đã chọn
+                foreach (var cauHoi in danhSachDuocChon)
+                {
+                    danhSachIdDaChon.Add(cauHoi.Id);
+
+                    danhSachLienKet.Add(new Cauhoidethi
+                    {
+                        DeThiId = deThiId,
+                        CauHoiId = cauHoi.Id,
+                        ThuTu = thuTu,
+                        Diem = dong.DiemMoiCau
+                    });
+
+                    thuTu++;
+                }
+            }
+
+            // 8. Lưu danh sách câu hỏi vào đề thi
+            await _repository.ThayTheDanhSachCauHoiAsync(
+                deThiId,
+                danhSachLienKet);
+
+            return (true, "Sinh đề thi tự động thành công.");
+        } 
+    }
 }

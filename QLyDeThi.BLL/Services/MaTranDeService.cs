@@ -9,16 +9,13 @@ namespace QLyDeThi.BLL.Services
     {
         private readonly MaTranDeRepository _repository;
         private readonly DethiRepository _deThiRepository;
-        private readonly CauHoiRepository _cauHoiRepository;
 
         public MaTranDeService(
             MaTranDeRepository repository,
-            DethiRepository deThiRepository,
-            CauHoiRepository cauHoiRepository)
+            DethiRepository deThiRepository)
         {
             _repository = repository;
             _deThiRepository = deThiRepository;
-            _cauHoiRepository = cauHoiRepository;
         }
 
         // Kiểm tra dữ liệu ma trận
@@ -71,6 +68,34 @@ namespace QLyDeThi.BLL.Services
             return null;
         }
 
+        // Kiểm tra tổng điểm ma trận không vượt quá tổng điểm đề thi
+        private async Task<string?> KiemTraTongDiemAsync(
+            int deThiId,
+            decimal diemDongMoi,
+            decimal diemDongCu = 0)
+        {
+            var deThi = await _deThiRepository.LayTheoIdAsync(deThiId);
+
+            if (deThi == null)
+                return "Đề thi không tồn tại.";
+
+            var danhSachMaTran = await _repository.LayTheoDeThiIdAsync(deThiId);
+
+            decimal tongDiemHienTai = danhSachMaTran.Sum(
+                x => x.SoLuong * x.DiemMoiCau);
+
+            decimal tongDiemSauCapNhat =
+                tongDiemHienTai - diemDongCu + diemDongMoi;
+
+            if (tongDiemSauCapNhat > deThi.TongDiem)
+            {
+                return $"Tổng điểm ma trận ({tongDiemSauCapNhat}) " +
+                       $"không được vượt quá tổng điểm đề thi ({deThi.TongDiem}).";
+            }
+
+            return null;
+        }
+
         // Lấy danh sách ma trận theo đề thi
         public async Task<List<MaTranDeDTO>> LayTheoDeThiIdAsync(
             int deThiId)
@@ -119,14 +144,13 @@ namespace QLyDeThi.BLL.Services
             TaoMaTranDeDTO dto,
             int nguoiDungId)
         {
-            // Kiểm tra quyền chỉnh sửa
+
             var loiQuyen = await KiemTraQuyenChinhSuaAsync(
                 dto.DeThiId, nguoiDungId);
 
             if (loiQuyen != null)
                 return (false, loiQuyen);
 
-            // Kiểm tra dữ liệu ma trận
             var loi = KiemTraDuLieu(
                 dto.LoaiCauHoi,
                 dto.DoKho,
@@ -136,15 +160,16 @@ namespace QLyDeThi.BLL.Services
             if (loi != null)
                 return (false, loi);
 
-            if (!await _repository.KiemTraChuongTonTaiAsync(dto.ChuongId))
+            var tonTai = await _repository.KiemTraChuongTonTaiAsync(dto.ChuongId);
+
+            if (!tonTai)
                 return (false, "Chương không tồn tại.");
 
-            if (!await _repository.KiemTraChuongThuocMonHocDeThiAsync(
-                dto.ChuongId, dto.DeThiId))
-            {
-                return (false,
-                    "Chương không thuộc môn học của đề thi.");
-            }
+            var dungMonHoc = await _repository.KiemTraChuongThuocMonHocDeThiAsync(
+                dto.ChuongId, dto.DeThiId);
+
+            if (!dungMonHoc)
+                return (false, "Chương không thuộc môn học của đề thi.");
 
             var daTonTai = await _repository.LayTheoKhoaChinhAsync(
                 dto.DeThiId,
@@ -154,6 +179,16 @@ namespace QLyDeThi.BLL.Services
 
             if (daTonTai != null)
                 return (false, "Dòng ma trận này đã tồn tại.");
+
+            // Kiểm tra tổng điểm ma trận
+            decimal diemDongMoi = dto.SoLuong * dto.DiemMoiCau;
+
+            var loiTongDiem = await KiemTraTongDiemAsync(
+                dto.DeThiId,
+                diemDongMoi);
+
+            if (loiTongDiem != null)
+                return (false, loiTongDiem);
 
             var maTran = new Matrande
             {
@@ -202,6 +237,21 @@ namespace QLyDeThi.BLL.Services
 
             if (maTran == null)
                 return (false, "Dòng ma trận không tồn tại.");
+
+            // Tính điểm dòng ma trận cũ
+            decimal diemDongCu = maTran.SoLuong * maTran.DiemMoiCau;
+
+            // Tính điểm dòng ma trận mới
+            decimal diemDongMoi = dto.SoLuong * dto.DiemMoiCau;
+
+            // Kiểm tra tổng điểm sau khi cập nhật
+            var loiTongDiem = await KiemTraTongDiemAsync(
+                deThiId,
+                diemDongMoi,
+                diemDongCu);
+
+            if (loiTongDiem != null)
+                return (false, loiTongDiem);
 
             // Cập nhật thông tin
             maTran.SoLuong = dto.SoLuong;
