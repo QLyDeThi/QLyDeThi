@@ -106,8 +106,8 @@ namespace QLyDeThi.DAL.Repositories
         }
         // tạo đề thi thủ công
         public async Task ThemDeThiThuCongAsync(
-    Dethi deThi,
-    List<Cauhoidethi> danhSachCauHoi)
+            Dethi deThi,
+            List<Cauhoidethi> danhSachCauHoi)
         {
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
@@ -135,6 +135,15 @@ namespace QLyDeThi.DAL.Repositories
                 await transaction.RollbackAsync();
                 throw;
             }
+        }
+
+        // Kiểm tra người dùng có phải người tạo đề thi hay không
+        public async Task<bool> KiemTraNguoiTaoAsync(
+            int deThiId, int nguoiDungId)
+        {
+            return await _context.Dethis.AnyAsync(x =>
+                x.Id == deThiId &&
+                x.NguoiTaoId == nguoiDungId);
         }
     }
 }

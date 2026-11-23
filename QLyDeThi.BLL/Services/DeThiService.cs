@@ -10,13 +10,16 @@ namespace QLyDeThi.BLL.Services
     {
         private readonly DethiRepository _repository;
         private readonly CauHoiRepository _cauHoiRepository;
+        private readonly PhanCongMonHocRepository _phanCongRepository;
 
         public DethiService(
             DethiRepository repository,
-            CauHoiRepository cauHoiRepository)
+            CauHoiRepository cauHoiRepository,
+            PhanCongMonHocRepository phanCongRepository)
         {
             _repository = repository;
             _cauHoiRepository = cauHoiRepository;
+            _phanCongRepository = phanCongRepository;
         }
 
         // Chuyển Entity sang DTO
@@ -94,7 +97,8 @@ namespace QLyDeThi.BLL.Services
 
         // Thêm đề thi
         public async Task<(bool ThanhCong, string ThongBao)> ThemAsync(
-            TaoDethiDTO dto)
+            TaoDethiDTO dto,
+            int nguoiTaoId)
         {
             if (dto.MonHocId <= 0)
             {
@@ -116,6 +120,11 @@ namespace QLyDeThi.BLL.Services
                 return (false, "Tổng điểm phải lớn hơn 0.");
             }
 
+            if (nguoiTaoId <= 0)
+            {
+                return (false, "Người tạo đề không hợp lệ.");
+            }
+
             var cachTao = dto.CachTao?.Trim();
 
             if (cachTao != "Manual" && cachTao != "Random")
@@ -123,9 +132,13 @@ namespace QLyDeThi.BLL.Services
                 return (false, "Cách tạo đề chỉ được là Manual hoặc Random.");
             }
 
-            if (dto.NguoiTaoId <= 0)
+            // Kiểm tra giáo viên được phân công môn học
+            var duocPhanCong = await _phanCongRepository
+                .KiemTraPhanCongAsync(nguoiTaoId, dto.MonHocId);
+
+            if (!duocPhanCong)
             {
-                return (false, "Người tạo đề không hợp lệ.");
+                return (false, "Bạn chưa được phân công môn học này.");
             }
 
             var deThi = new Dethi
@@ -135,9 +148,9 @@ namespace QLyDeThi.BLL.Services
                 ThoiGianLam = dto.ThoiGianLam,
                 TongDiem = dto.TongDiem,
                 CachTao = cachTao,
-                NguoiTaoId = dto.NguoiTaoId,
+                NguoiTaoId = nguoiTaoId,
                 NgayTao = DateTime.Now,
-                TrangThai = "Pending"
+                TrangThai = "Draft"
             };
 
             await _repository.ThemAsync(deThi);

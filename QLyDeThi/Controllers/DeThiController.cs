@@ -84,10 +84,35 @@ namespace QLyDeThi.API.Controllers
 
             return Ok(danhSach);
         }
+
+        // POST: api/Dethi
+        [HttpPost]
+        public async Task<IActionResult> Them(
+            [FromBody] TaoDethiDTO dto)
+        {
+            var nguoiTaoId = LayNguoiDungId();
+
+            if (nguoiTaoId == null)
+            {
+                return Unauthorized(
+                    "Không xác định được người dùng đăng nhập.");
+            }
+
+            var ketQua = await _service.ThemAsync(
+                dto, nguoiTaoId.Value);
+
+            if (!ketQua.ThanhCong)
+            {
+                return BadRequest(ketQua.ThongBao);
+            }
+
+            return Ok(ketQua.ThongBao);
+        }
+
         // POST: api/Dethi/thu-cong
         [HttpPost("thu-cong")]
         public async Task<IActionResult> ThemThuCong(
-    [FromBody] TaoDethiThuCongDTO dto)
+            [FromBody] TaoDethiThuCongDTO dto)
         {
             var nguoiTaoId = LayNguoiDungId();
 

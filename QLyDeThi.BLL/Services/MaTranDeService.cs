@@ -8,10 +8,17 @@ namespace QLyDeThi.BLL.Services
     public class MaTranDeService
     {
         private readonly MaTranDeRepository _repository;
+        private readonly DethiRepository _deThiRepository;
+        private readonly CauHoiRepository _cauHoiRepository;
 
-        public MaTranDeService(MaTranDeRepository repository)
+        public MaTranDeService(
+            MaTranDeRepository repository,
+            DethiRepository deThiRepository,
+            CauHoiRepository cauHoiRepository)
         {
             _repository = repository;
+            _deThiRepository = deThiRepository;
+            _cauHoiRepository = cauHoiRepository;
         }
 
         // Kiểm tra dữ liệu ma trận
@@ -41,6 +48,25 @@ namespace QLyDeThi.BLL.Services
             {
                 return "Điểm mỗi câu phải lớn hơn 0.";
             }
+
+            return null;
+        }
+
+        // Kiểm tra quyền chỉnh sửa ma trận đề
+        private async Task<string?> KiemTraQuyenChinhSuaAsync(
+            int deThiId,
+            int nguoiDungId)
+        {
+            var deThi = await _deThiRepository.LayTheoIdAsync(deThiId);
+
+            if (deThi == null)
+                return "Đề thi không tồn tại.";
+
+            if (deThi.NguoiTaoId != nguoiDungId)
+                return "Bạn không phải người tạo đề thi này.";
+
+            if (deThi.TrangThai != "Draft")
+                return "Chỉ được chỉnh sửa ma trận khi đề thi ở trạng thái Draft.";
 
             return null;
         }
@@ -90,8 +116,17 @@ namespace QLyDeThi.BLL.Services
 
         // Thêm một dòng ma trận
         public async Task<(bool ThanhCong, string ThongBao)> ThemAsync(
-            TaoMaTranDeDTO dto)
+            TaoMaTranDeDTO dto,
+            int nguoiDungId)
         {
+            // Kiểm tra quyền chỉnh sửa
+            var loiQuyen = await KiemTraQuyenChinhSuaAsync(
+                dto.DeThiId, nguoiDungId);
+
+            if (loiQuyen != null)
+                return (false, loiQuyen);
+
+            // Kiểm tra dữ liệu ma trận
             var loi = KiemTraDuLieu(
                 dto.LoaiCauHoi,
                 dto.DoKho,
@@ -107,7 +142,8 @@ namespace QLyDeThi.BLL.Services
             if (!await _repository.KiemTraChuongThuocMonHocDeThiAsync(
                 dto.ChuongId, dto.DeThiId))
             {
-                return (false, "Chương không thuộc môn học của đề thi hoặc đề thi không tồn tại.");
+                return (false,
+                    "Chương không thuộc môn học của đề thi.");
             }
 
             var daTonTai = await _repository.LayTheoKhoaChinhAsync(
@@ -140,8 +176,17 @@ namespace QLyDeThi.BLL.Services
             int chuongId,
             string loaiCauHoi,
             sbyte doKho,
-            CapNhatMaTranDeDTO dto)
+            CapNhatMaTranDeDTO dto,
+            int nguoiDungId)
         {
+            // Kiểm tra quyền chỉnh sửa
+            var loiQuyen = await KiemTraQuyenChinhSuaAsync(
+                deThiId, nguoiDungId);
+
+            if (loiQuyen != null)
+                return (false, loiQuyen);
+
+            // Kiểm tra dữ liệu
             var loi = KiemTraDuLieu(
                 loaiCauHoi,
                 doKho,
@@ -151,12 +196,14 @@ namespace QLyDeThi.BLL.Services
             if (loi != null)
                 return (false, loi);
 
+            // Tìm dòng ma trận
             var maTran = await _repository.LayTheoKhoaChinhAsync(
                 deThiId, chuongId, loaiCauHoi, doKho);
 
             if (maTran == null)
                 return (false, "Dòng ma trận không tồn tại.");
 
+            // Cập nhật thông tin
             maTran.SoLuong = dto.SoLuong;
             maTran.DiemMoiCau = dto.DiemMoiCau;
 
@@ -170,8 +217,17 @@ namespace QLyDeThi.BLL.Services
             int deThiId,
             int chuongId,
             string loaiCauHoi,
-            sbyte doKho)
+            sbyte doKho,
+            int nguoiDungId)
         {
+            // Kiểm tra quyền chỉnh sửa
+            var loiQuyen = await KiemTraQuyenChinhSuaAsync(
+                deThiId, nguoiDungId);
+
+            if (loiQuyen != null)
+                return (false, loiQuyen);
+
+            // Tìm dòng ma trận
             var maTran = await _repository.LayTheoKhoaChinhAsync(
                 deThiId, chuongId, loaiCauHoi, doKho);
 

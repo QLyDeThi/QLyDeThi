@@ -83,5 +83,19 @@ namespace QLyDeThi.DAL.Repositories
             _context.Matrandes.Remove(maTran);
             await _context.SaveChangesAsync();
         }
+
+        // Kiểm tra đề thi có tồn tại hay không
+        public async Task<bool> KiemTraDeThiTonTaiAsync(int deThiId)
+        {
+            return await _context.Dethis
+                .AnyAsync(x => x.Id == deThiId);
+        }
+
+        // Lấy thông tin đề thi
+        public async Task<Dethi?> LayDeThiTheoIdAsync(int deThiId)
+        {
+            return await _context.Dethis
+                .FirstOrDefaultAsync(x => x.Id == deThiId);
+        }
     }
 }
