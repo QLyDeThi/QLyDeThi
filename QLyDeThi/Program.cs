@@ -33,7 +33,9 @@ builder.Services.AddScoped<MonHocRepository>();
 builder.Services.AddScoped<PhanCongMonHocRepository>();
 builder.Services.AddScoped<ChuongRepository>();
 builder.Services.AddScoped<CauHoiRepository>();
+builder.Services.AddScoped<DethiRepository>();
 builder.Services.AddScoped<DapAnRepository>();
+builder.Services.AddScoped<MaTranDeRepository>();   
 
 // 5. Services
 builder.Services.AddScoped<KiemTraService>();
@@ -43,7 +45,9 @@ builder.Services.AddScoped<MonHocService>();
 builder.Services.AddScoped<PhanCongMonHocService>();
 builder.Services.AddScoped<ChuongService>();
 builder.Services.AddScoped<CauHoiService>();
+builder.Services.AddScoped<DethiService>();
 builder.Services.AddScoped<DapAnService>();
+builder.Services.AddScoped<MaTranDeService>();  
 
 // 6. Đăng ký Email Service
 builder.Services.AddScoped<IEmailService, EmailService>();

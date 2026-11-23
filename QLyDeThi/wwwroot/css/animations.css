@@ -1,0 +1,200 @@
+﻿/* Chỉ animate transform + opacity để mượt. Thời lượng 150–400ms. */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(.94) translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes slideOutRight {
+    to {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+}
+
+@keyframes shake {
+    0%,100% {
+        transform: none;
+    }
+
+    20%,60% {
+        transform: translateX(-6px);
+    }
+
+    40%,80% {
+        transform: translateX(6px);
+    }
+}
+
+@keyframes draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes grow {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes pulse {
+    0%,100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .45;
+    }
+}
+
+@keyframes rowOut {
+    to {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+}
+
+.page {
+    animation: fadeUp .3s var(--ease) both;
+}
+
+.stagger > * {
+    animation: fadeUp .35s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+tbody.stagger tr {
+    animation: fadeUp .3s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+.overlay {
+    animation: fadeIn .2s var(--ease) both;
+}
+
+    .overlay .modal {
+        animation: popIn .25s var(--ease) both;
+    }
+
+    .overlay.closing {
+        animation: fadeIn .2s var(--ease) reverse both;
+    }
+
+.toast {
+    animation: slideInRight .3s var(--ease) both;
+}
+
+    .toast.leaving {
+        animation: slideOutRight .25s var(--ease) both;
+    }
+
+    .toast .check path {
+        animation: draw .4s .15s var(--ease) forwards;
+        stroke-dashoffset: 24;
+    }
+
+.btn {
+    transition: background .15s var(--ease), transform .12s var(--ease), box-shadow .15s var(--ease);
+}
+
+    .btn:hover:not(:disabled) {
+        box-shadow: 0 4px 12px rgba(79, 70, 229, .25);
+    }
+
+    .btn:active:not(:disabled) {
+        transform: scale(.97);
+    }
+
+.card.hover {
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+
+    .card.hover:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+.field.invalid {
+    animation: shake .3s var(--ease);
+}
+
+.bar-fill {
+    transform-origin: left;
+    animation: grow .6s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.skeleton {
+    animation: shimmer 1.2s linear infinite;
+}
+
+.row-removing {
+    animation: rowOut .25s var(--ease) forwards;
+}
+
+.badge.pending {
+    animation: pulse 2.4s ease-in-out infinite;
+}
+
+    .badge.pending:hover {
+        animation: none;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0s !important;
+        transition-duration: .01ms !important;
+    }
+}

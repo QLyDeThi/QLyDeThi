@@ -68,7 +68,7 @@ public partial class QuanLyCauHoiContext : DbContext
 
             entity.HasIndex(e => e.CauHoiId, "FK_CHDT_CauHoi");
 
-            entity.Property(e => e.Diem).HasPrecision(4);
+            entity.Property(e => e.Diem).HasPrecision(4, 2);
 
             entity.HasOne(d => d.CauHoi).WithMany(p => p.Cauhoidethis)
                 .HasForeignKey(d => d.CauHoiId)
@@ -133,7 +133,7 @@ public partial class QuanLyCauHoiContext : DbContext
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
             entity.Property(e => e.TieuDe).HasMaxLength(200);
-            entity.Property(e => e.TongDiem).HasPrecision(5);
+            entity.Property(e => e.TongDiem).HasPrecision(5, 2);
             entity.Property(e => e.TrangThai)
                 .HasMaxLength(20)
                 .HasDefaultValueSql("'Draft'");
@@ -162,7 +162,7 @@ public partial class QuanLyCauHoiContext : DbContext
             entity.HasIndex(e => e.ChuongId, "FK_MaTran_Chuong");
 
             entity.Property(e => e.LoaiCauHoi).HasMaxLength(20);
-            entity.Property(e => e.DiemMoiCau).HasPrecision(4);
+            entity.Property(e => e.DiemMoiCau).HasPrecision(4, 2);
 
             entity.HasOne(d => d.Chuong).WithMany(p => p.Matrandes)
                 .HasForeignKey(d => d.ChuongId)

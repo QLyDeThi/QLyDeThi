@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamManager - Quản lý đề thi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <div class="stars" id="stars" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon">E</div>
+                <div>
+                    <h2>ExamManager</h2>
+                    <span>HỆ THỐNG QUẢN LÝ ĐỀ THI</span>
+                </div>
+            </div>
+
+            <div class="menu-title">MENU CHÍNH</div>
+
+            <nav class="menu">
+                <a href="#" class="menu-item active"><span>▦</span> Tổng quan</a>
+                <a href="#" class="menu-item"><span>📚</span> Quản lý môn học</a>
+                <a href="#" class="menu-item"><span>📖</span> Quản lý chương</a>
+                <a href="#" class="menu-item"><span>❓</span> Ngân hàng câu hỏi <em class="pill">850</em></a>
+                <a href="#" class="menu-item"><span>📝</span> Quản lý đề thi</a>
+                <a href="#" class="menu-item"><span>✓</span> Duyệt đề thi <em class="pill warn">8</em></a>
+                <a href="#" class="menu-item"><span>👥</span> Quản lý tài khoản</a>
+                <a href="#" class="menu-item"><span>📊</span> Thống kê</a>
+            </nav>
+
+            <div class="storage-card">
+                <b>Ngân hàng câu hỏi</b>
+                <p>850 / 1000 câu</p>
+                <div class="meter"><i style="--w:85%"></i></div>
+                <small>Còn 150 câu để đạt mục tiêu học kỳ</small>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="user-avatar">AD</div>
+                <div class="user-info">
+                    <strong>Quản trị viên</strong>
+                    <span>Administrator</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Mở menu">☰</button>
+                <div class="topbar-title">
+                    <h2>Tổng quan</h2>
+                    <p>Chào mừng bạn đến với hệ thống quản lý đề thi</p>
+                </div>
+
+                <label class="search">
+                    <span>🔍</span>
+                    <input id="globalSearch" type="search" placeholder="Tìm đề thi, câu hỏi, môn học..." autocomplete="off">
+                    <kbd>/</kbd>
+                </label>
+
+                <div class="topbar-right">
+                    <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng tối">☀️</button>
+
+                    <div class="dropdown">
+                        <button class="icon-btn notification" id="bellBtn" aria-label="Thông báo">🔔<i class="dot" id="bellDot">3</i></button>
+                        <div class="dropdown-menu" id="bellMenu">
+                            <div class="dd-head"><b>Thông báo</b><button class="link" id="readAll">Đánh dấu đã đọc</button></div>
+                            <div class="dd-item unread"><span class="dd-ico warn">⏳</span><div><b>3 đề mới chờ duyệt</b><small>Lập trình Java · 5 phút trước</small></div></div>
+                            <div class="dd-item unread"><span class="dd-ico ok">✓</span><div><b>Đề "Cuối kỳ CSDL" đã được duyệt</b><small>Trần Văn B · 1 giờ trước</small></div></div>
+                            <div class="dd-item unread"><span class="dd-ico bad">✕</span><div><b>Đề "Kiểm tra chương 1" bị từ chối</b><small>Lý do: trùng câu hỏi · 3 giờ trước</small></div></div>
+                        </div>
+                    </div>
+
+                    <div class="topbar-user">AD</div>
+                </div>
+            </header>
+
+            <section class="content">
+
+                <!-- HERO -->
+                <div class="hero">
+                    <div class="hero-text">
+                        <span class="hero-chip" id="todayLabel">Hệ thống quản lý đề thi</span>
+                        <h1><mark>Quản lý đề thi</mark>, duyệt đề và xuất file cho nhà trường</h1>
+                        <p class="hero-sub"><b id="greeting"></b><br>Hôm nay có <b>8 đề</b> đang chờ duyệt và <b>24 câu hỏi</b> mới được thêm trong tuần.</p>
+                        <div class="hero-actions">
+                            <button class="btn-orange" data-toast="Mở form tạo đề thi">+ Tạo đề thi</button>
+                            <button class="btn-outline" data-toast="Mở danh sách đề chờ duyệt">Xem đề chờ duyệt →</button>
+                        </div>
+                        <div class="hero-stats">
+                            <div><b data-n="850">0</b><small>câu hỏi</small></div>
+                            <div><b data-n="45">0</b><small>đề thi</small></div>
+                            <div><b data-n="12">0</b><small>môn học</small></div>
+                        </div>
+                    </div>
+                    <div class="hero-visual" aria-hidden="true">
+                        <div class="ring"></div><div class="planet"></div><div class="cap">🎓</div>
+                        <span class="tag t1">Ngân hàng câu hỏi</span>
+                        <span class="tag t2">Duyệt đề</span>
+                        <span class="tag t3">Xuất PDF</span>
+                        <div class="sheet"><b>📝 Giữa kỳ Java</b><small>30 câu · Đã duyệt ✓</small><div class="bar"><i></i></div></div>
+                    </div>
+                </div>
+
+                <!-- STATISTICS -->
+                <div class="section-heading">
+                    <div>
+                        <h2>Tổng quan hệ thống</h2>
+                        <p>Các số liệu thống kê hiện tại</p>
+                    </div>
+                    <div class="seg" id="range">
+                        <button class="on" data-range="7">7 ngày</button>
+                        <button data-range="30">30 ngày</button>
+                        <button data-range="90">Học kỳ</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="stats"></div>
+
+                <!-- CHARTS -->
+                <div class="two-col wide-left">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div><h3>Câu hỏi theo môn học</h3><p>Tổng 850 câu, chia theo độ khó</p></div>
+                            <div class="legend"><span><i class="lg easy"></i>Dễ</span><span><i class="lg mid"></i>Trung bình</span><span><i class="lg hard"></i>Khó</span></div>
+                        </div>
+                        <div id="subjectBars" class="hbars"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><div><h3>Đề thi theo trạng thái</h3><p>45 đề trong hệ thống</p></div></div>
+                        <div class="donut-wrap">
+                            <div class="donut" id="donut"></div>
+                            <ul class="donut-legend" id="donutLegend"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIVITY + WORKFLOW -->
+                <div class="two-col">
+                    <div class="panel">
+                        <div class="panel-head"><div><h3>Hoạt động gần đây</h3><p>Cập nhật theo thời gian thực</p></div><button class="link">Xem tất cả</button></div>
+                        <ul class="timeline" id="timeline"></ul>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><div><h3>Quy trình duyệt đề</h3><p>Số đề đang ở từng bước</p></div></div>
+                        <div class="flow" id="flow"></div>
+                        <div class="todo">
+                            <h4>Việc cần làm</h4>
+                            <label class="check"><input type="checkbox"><span>Duyệt 8 đề đang chờ</span></label>
+                            <label class="check"><input type="checkbox"><span>Bổ sung câu khó cho môn CSDL</span></label>
+                            <label class="check"><input type="checkbox" checked><span>Phân công môn học cho giáo viên mới</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RECENT EXAMS -->
+                <div class="section-heading">
+                    <div>
+                        <h2>Đề thi gần đây</h2>
+                        <p>Theo dõi tình trạng các đề thi</p>
+                    </div>
+                    <button class="primary-btn" data-toast="Mở form tạo đề thi">+ Tạo đề thi</button>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-tools">
+                        <div class="seg" id="statusTabs">
+                            <button class="on" data-f="all">Tất cả</button>
+                            <button data-f="pending">Chờ duyệt</button>
+                            <button data-f="approved">Đã duyệt</button>
+                            <button data-f="draft">Bản nháp</button>
+                        </div>
+                        <span class="muted" id="rowCount"></span>
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mã đề</th>
+                                    <th>Tên đề thi</th>
+                                    <th>Môn học</th>
+                                    <th>Người tạo</th>
+                                    <th>Số câu</th>
+                                    <th>Trạng thái</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="examBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="empty" id="emptyRow" hidden>Không tìm thấy đề thi phù hợp.</div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <script src="js/app.js"></script>
+</body>
+</html>
