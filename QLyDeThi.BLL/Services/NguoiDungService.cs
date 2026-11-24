@@ -219,5 +219,69 @@ namespace QLyDeThi.BLL.Services
 
             return (true, "Khóa tài khoản thành công!");
         }
+        // ===== DÁN HÀM NÀY VÀO TRONG class NguoiDungService (trước dấu } cuối cùng) =====
+
+        // Đăng nhập: kiểm tra mật khẩu BCrypt và trạng thái tài khoản
+        public async Task<(bool ThanhCong, string ThongBao, NguoiDungDTO? NguoiDung)>
+            DangNhapAsync(DangNhapDTO dto)
+        {
+            // 1. Kiểm tra dữ liệu nhập
+            if (string.IsNullOrWhiteSpace(dto.TenDangNhap) ||
+                string.IsNullOrWhiteSpace(dto.MatKhau))
+            {
+                return (false, "Vui lòng nhập tên đăng nhập và mật khẩu!", null);
+            }
+
+            // 2. Tìm người dùng theo tên đăng nhập
+            var nguoiDung = await _repository
+                .LayTheoTenDangNhapAsync(dto.TenDangNhap.Trim());
+
+            // 3. Kiểm tra mật khẩu (so với chuỗi BCrypt trong cột MatKhauMaHoa)
+            bool matKhauDung = false;
+
+            if (nguoiDung != null)
+            {
+                try
+                {
+                    matKhauDung = BCrypt.Net.BCrypt.Verify(
+                        dto.MatKhau, nguoiDung.MatKhauMaHoa);
+                }
+                catch (BCrypt.Net.SaltParseException)
+                {
+                    // Mật khẩu trong CSDL không phải chuỗi BCrypt hợp lệ
+                    matKhauDung = false;
+                }
+            }
+
+            // Dùng chung một thông báo để không lộ tài khoản nào tồn tại
+            if (nguoiDung == null || !matKhauDung)
+            {
+                return (false, "Sai tên đăng nhập hoặc mật khẩu!", null);
+            }
+
+            // 4. Tài khoản bị khóa
+            if (nguoiDung.HoatDong != true)
+            {
+                return (false,
+                    "Tài khoản đã bị khóa, vui lòng liên hệ quản trị viên!",
+                    null);
+            }
+
+            // 5. Trả về thông tin (không có mật khẩu)
+            return (true, "Đăng nhập thành công!", new NguoiDungDTO
+            {
+                Id = nguoiDung.Id,
+                MaNguoiDung = nguoiDung.MaNguoiDung,
+                TenDangNhap = nguoiDung.TenDangNhap,
+                HoTen = nguoiDung.HoTen,
+                Email = nguoiDung.Email,
+                SoDienThoai = nguoiDung.SoDienThoai,
+                VaiTro = nguoiDung.VaiTro,
+                HoatDong = nguoiDung.HoatDong,
+                BatDoiMatKhau = nguoiDung.BatDoiMatKhau,
+                NgayTao = nguoiDung.NgayTao
+            });
+        }
+
     }
 }

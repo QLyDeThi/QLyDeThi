@@ -408,3 +408,127 @@ th { background: var(--th-bg); }
 
 @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } .hero-visual { display: none; } }
 @media (max-width: 800px) { .hero-stats > div { padding: 0 16px; } .hero-stats b { font-size: 1.5rem; } .btn-orange, .btn-outline { padding: 13px 22px; } }
+
+/* =====================================================================
+   GIAO DIỆN THEO 4 VAI TRÒ (màu nền, màu nhấn riêng cho từng vai trò)
+   ===================================================================== */
+[hidden] { display: none !important; }
+:root { --bg1: #6a1fd6; --bg2: #4b12a8; --bg3: #34107f; --glow: #8b3cf0; --mark: #fbbf24; --mark-text: #1b1035; }
+:root[data-role="admin"]    { --primary: #ffb938; --primary-dark: #ffa31a; --btn-grad: linear-gradient(135deg, #ff9a3c, #ff6a00); --mark: #fbbf24; }
+:root[data-role="teacher"]  { --primary: #67e8f9; --primary-dark: #22d3ee; --btn-grad: linear-gradient(135deg, #22d3ee, #3b82f6); --mark: #67e8f9;
+                              --bg1: #3346e0; --bg2: #2a2fb0; --bg3: #1a1c70; --glow: #5b6cff; }
+:root[data-role="approver"] { --primary: #fdba74; --primary-dark: #fb923c; --btn-grad: linear-gradient(135deg, #fb923c, #ef4444); --mark: #fdba74;
+                              --bg1: #a21caf; --bg2: #7a1796; --bg3: #4a1170; --glow: #d946ef; }
+:root[data-role="examiner"] { --primary: #86efac; --primary-dark: #4ade80; --btn-grad: linear-gradient(135deg, #34d399, #0ea5e9); --mark: #86efac;
+                              --bg1: #0e7490; --bg2: #155e75; --bg3: #17365e; --glow: #14b8a6; }
+:root[data-theme="light"][data-role] { --primary: #4f46e5; --primary-dark: #4338ca; --btn-grad: linear-gradient(135deg, #6366f1, #4f46e5); --mark: #fde68a; }
+
+:root:not([data-theme="light"]) body {
+  background: radial-gradient(1100px 650px at 85% -10%, var(--glow) 0%, transparent 62%),
+              radial-gradient(900px 600px at 0% 105%, var(--bg2) 0%, transparent 60%),
+              linear-gradient(160deg, var(--bg1), var(--bg2) 58%, var(--bg3));
+  background-attachment: fixed;
+}
+body, .login { transition: background .5s var(--ease); }
+.hero h1 mark { background: var(--mark); color: var(--mark-text); }
+.hero-chip { color: var(--bg3); }
+:root[data-theme="light"] .hero-chip { background: var(--primary-soft); color: var(--primary); box-shadow: none; }
+.planet { background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--glow) 35%, white), var(--glow) 40%, var(--bg2) 74%, var(--bg3)); box-shadow: 0 0 90px color-mix(in srgb, var(--glow) 70%, transparent), inset -18px -22px 40px rgba(10,0,50,.5); }
+
+/* ---- Trang đăng nhập ---- */
+.login { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; }
+.login-hero { padding: 48px 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.login-hero .logo { padding: 0 0 36px; }
+.login-hero h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.14; font-weight: 800; margin: 18px 0 14px; letter-spacing: -.02em; }
+.login-hero h1 mark { background: var(--mark); color: var(--mark-text); padding: 0 .2em; border-radius: 14px; display: inline-block; transform: rotate(-1deg); }
+.login-card { margin: 32px auto; width: min(470px, calc(100% - 32px)); padding: 30px; border-radius: 24px; border: 1px solid var(--border); background: color-mix(in srgb, var(--text) 9%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-lg); animation: fadeUp .5s var(--ease) both; }
+:root[data-theme="light"] .login-card { background: #fff; }
+.login-card h2 { font-size: 1.5rem; margin-bottom: 4px; }
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 20px; }
+.role-card { display: flex; flex-direction: column; gap: 3px; padding: 14px; text-align: left; border-radius: 16px; border: 1px solid var(--border); background: var(--field-bg); color: var(--text); transition: transform .15s var(--ease), border-color .15s, background .15s; }
+.role-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+.role-card.on { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 40%, transparent); }
+.role-ico { font-size: 1.5rem; } .role-card small { color: var(--muted); font-size: .76rem; line-height: 1.3; }
+.form-err { color: var(--danger); margin-bottom: 12px; font-weight: 600; }
+.wide { width: 100%; }
+
+/* ---- Form, nút, hộp thoại ---- */
+label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 6px; }
+.lbl { margin-top: 4px; }
+input:not([type=checkbox]):not([type=radio]):not([type=search]), select, textarea {
+  width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--field-bg); color: var(--text); font: inherit; transition: border-color .15s, box-shadow .15s; }
+input:not([type=checkbox]):focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
+option { background: var(--solid); color: var(--text); }
+.field { margin-bottom: 14px; }
+.field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--danger); }
+.field.invalid { animation: shake .35s; }
+.err { color: var(--danger); font-size: .82rem; margin-top: 4px; }
+.shake { animation: shake .35s; }
+@keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@keyframes popIn { from { opacity: 0; transform: scale(.94) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.row { display: flex; gap: 12px; flex-wrap: wrap; } .row > * { flex: 1; min-width: 150px; }
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; } .toolbar > * { flex: 1; min-width: 160px; }
+.mt { margin-top: 16px; }
+
+.btn-ghost, .btn-ok, .btn-no { padding: 10px 20px; border-radius: 999px; font-weight: 700; border: 1px solid transparent; transition: transform .12s var(--ease), box-shadow .15s, filter .15s; }
+.btn-ghost { border-color: var(--border); background: transparent; color: var(--text); } .btn-ghost:hover { background: var(--primary-soft); }
+.btn-ok { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; } .btn-no { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; }
+.btn-ok:hover, .btn-no:hover { filter: brightness(1.1); transform: translateY(-2px); }
+.btn-ghost:active, .btn-ok:active, .btn-no:active { transform: scale(.96); }
+.btn-orange.sm, .btn-ok.sm, .btn-no.sm, .btn-ghost.sm { padding: 8px 16px; font-size: .88rem; }
+.btn-orange:disabled { opacity: .6; cursor: wait; }
+
+.overlay { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: rgba(8,0,30,.55); backdrop-filter: blur(4px); animation: fadeIn .2s var(--ease) both; }
+.overlay.closing { animation: fadeIn .2s var(--ease) reverse both; }
+.modal { width: min(560px, 100%); max-height: 90vh; overflow: auto; padding: 26px; border-radius: 22px; background: var(--solid); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow-lg); animation: popIn .25s var(--ease) both; }
+.modal h2 { margin-bottom: 8px; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; } .modal-foot.left { justify-content: flex-start; }
+.toasts { z-index: 300; }
+.toast.warn { border-left-color: var(--warning); } .toast.error { border-left-color: var(--danger); }
+.progress { height: 8px; border-radius: 99px; background: var(--primary-soft); overflow: hidden; margin-top: 6px; }
+.progress i { display: block; height: 100%; width: var(--w, 0%); background: var(--btn-grad); transition: width .8s var(--ease); }
+
+/* ---- Thành phần theo vai trò ---- */
+.status.rejected { background: var(--danger-soft); color: var(--danger); }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; }
+.badge.easy { background: var(--success-soft); color: var(--success); } .badge.medium { background: var(--warning-soft); color: var(--warning); } .badge.hard { background: var(--danger-soft); color: var(--danger); }
+.why { display: block; color: var(--danger); font-size: .8rem; margin-top: 3px; }
+.list { display: grid; gap: 12px; }
+.item { display: flex; gap: 14px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--field-bg); transition: transform .2s var(--ease), border-color .2s; }
+.item:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+.item small { display: block; color: var(--muted); font-size: .82rem; }
+.list > *, .tiles > * { animation: fadeUp .4s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.queue { justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.queue-act { display: flex; gap: 8px; flex-wrap: wrap; }
+.list.big .item { padding: 18px 20px; }
+.ready { align-items: center; } .ready-main { flex: 1; min-width: 0; }
+.ready-ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-soft); font-size: 1.4rem; flex: none; }
+.alert-panel { margin-bottom: 20px; padding: 18px 20px; border-radius: 18px; background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); animation: fadeUp .4s var(--ease) both; }
+.alert-panel h3 { margin-bottom: 10px; } .item.reject { justify-content: space-between; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 10px; border-radius: 16px; border: 1px solid var(--border); background: var(--field-bg); color: var(--text); font-size: 1.6rem; transition: transform .2s var(--ease), background .2s, border-color .2s; }
+.tile b { font-size: .9rem; } .tile:hover { transform: translateY(-4px); background: var(--primary-soft); border-color: var(--primary); }
+.cols { display: flex; align-items: flex-end; gap: 10px; height: 210px; padding-top: 24px; }
+.col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
+.col-bar { position: relative; display: block; width: 100%; height: var(--h); min-height: 8px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, var(--primary), var(--accent)); transform-origin: bottom; animation: growY .7s var(--ease) both; animation-delay: calc(var(--i) * 70ms + .2s); }
+.col-bar em { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: .78rem; font-weight: 700; }
+.col small { color: var(--muted); }
+.checks { display: grid; gap: 2px; margin: 8px 0; }
+.matrix th, .matrix td { text-align: center; padding: 8px 10px; } .matrix tbody td:first-child, .matrix thead tr:first-child th:first-child { text-align: left; }
+.matrix input { width: 66px !important; padding: 7px !important; text-align: center; }
+.matrix .have { display: block; font-size: .72rem; color: var(--muted); }
+.matrix .short input { border-color: var(--danger) !important; background: var(--danger-soft) !important; }
+.sum { margin: 14px 0; padding: 12px 16px; border-radius: 14px; background: var(--primary-soft); }
+.warn-txt { color: var(--danger); margin-top: 6px; font-size: .88rem; }
+.qlist { margin: 12px 0; } .qrow { padding: 9px 0; border-bottom: 1px solid var(--border); }
+.panel .table-card { box-shadow: none; }
+.logout { margin-left: auto; flex: none; }
+.sidebar-bottom .user-info { min-width: 0; }
+.menu-item { cursor: pointer; }
+
+@media (max-width: 960px) { .login { grid-template-columns: 1fr; } .login-hero { padding: 28px 22px 0; } .login-hero .logo { padding-bottom: 18px; } }
+@media (max-width: 800px) { .role-grid { grid-template-columns: 1fr 1fr; } .queue-act { width: 100%; } .queue-act button { flex: 1; } .cols { height: 170px; } }
+
+.role-hint { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
+.role-hint span { padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; background: var(--primary-soft); border: 1px solid var(--border); }
