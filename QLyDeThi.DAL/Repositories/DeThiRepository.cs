@@ -204,5 +204,31 @@ namespace QLyDeThi.DAL.Repositories
             return await _context.Cauhoidethis
                 .AnyAsync(x => x.DeThiId == deThiId);
         }
+
+        // Lấy danh sách đề thi đang chờ Bộ khảo thí duyệt
+        public async Task<List<Dethi>> LayDanhSachChoDuyetAsync()
+        {
+            return await _context.Dethis
+                .Include(x => x.MonHoc)
+                .Include(x => x.NguoiTao)
+                .Where(x => x.TrangThai == "Pending")
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
+        // Cập nhật trạng thái duyệt đề thi
+        public async Task CapNhatTrangThaiDuyetAsync(
+            Dethi deThi,
+            int nguoiDuyetId,
+            string trangThai,
+            string? lyDoTuChoi)
+        {
+            deThi.TrangThai = trangThai;
+            deThi.NguoiDuyetId = nguoiDuyetId;
+            deThi.NgayDuyet = DateTime.Now;
+            deThi.LyDoTuChoi = lyDoTuChoi;
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

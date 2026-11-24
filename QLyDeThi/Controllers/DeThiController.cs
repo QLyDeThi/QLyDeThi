@@ -200,6 +200,11 @@ namespace QLyDeThi.API.Controllers
 
             if (!ketQua.ThanhCong)
             {
+                if (ketQua.ThongBao.StartsWith("Trạng thái không hợp lệ"))
+                {
+                    return BadRequest(ketQua.ThongBao);
+                }
+
                 return Forbid();
             }
 
@@ -271,6 +276,30 @@ namespace QLyDeThi.API.Controllers
             return Ok(ketQua.ThongBao);
         }
 
+        // PUT: api/Dethi/5/cau-hoi
+        // Giáo viên cập nhật danh sách câu hỏi của đề thi thủ công
+        [HttpPut("{id}/cau-hoi")]
+        [Authorize(Roles = "GiaoVien")]
+        public async Task<IActionResult> CapNhatDanhSachCauHoi(
+            int id,
+            [FromBody] CapNhatDanhSachCauHoiDethiDTO dto)
+        {
+            var nguoiDungId = LayNguoiDungId();
+
+            if (nguoiDungId == null)
+                return Unauthorized("Không xác định được người dùng.");
+
+            var ketQua = await _service.CapNhatDanhSachCauHoiAsync(
+                id,
+                dto,
+                nguoiDungId.Value);
+
+            if (!ketQua.ThanhCong)
+                return BadRequest(ketQua.ThongBao);
+
+            return Ok(ketQua.ThongBao);
+        }
+
         [HttpDelete("{id}")]
         [Authorize(Roles = "GiaoVien")]
         public async Task<IActionResult> Xoa(int id)
@@ -309,6 +338,110 @@ namespace QLyDeThi.API.Controllers
             {
                 return BadRequest(ketQua.ThongBao);
             }
+
+            return Ok(ketQua.ThongBao);
+        }
+
+        // POST: api/Dethi/5/gui-duyet
+        // Giáo viên gửi đề thi để duyệt
+        [HttpPost("{id}/gui-duyet")]
+        [Authorize(Roles = "GiaoVien")]
+        public async Task<IActionResult> GuiDuyet(int id)
+        {
+            var nguoiDungId = LayNguoiDungId();
+
+            if (nguoiDungId == null)
+                return Unauthorized("Không xác định được người dùng.");
+
+            var ketQua = await _service.GuiDuyetAsync(
+                id,
+                nguoiDungId.Value);
+
+            if (!ketQua.ThanhCong)
+                return BadRequest(ketQua.ThongBao);
+
+            return Ok(ketQua.ThongBao);
+        }
+
+        // GET: api/Dethi/cho-duyet
+        // Bộ khảo thí lấy danh sách đề thi chờ duyệt
+        [HttpGet("cho-duyet")]
+        [Authorize(Roles = "BoKhaoThi")]
+        public async Task<IActionResult> LayDanhSachChoDuyet()
+        {
+            var claimVaiTro = User.FindFirst(
+                System.Security.Claims.ClaimTypes.Role
+            ) ?? User.FindFirst("role");
+
+            if (claimVaiTro == null)
+                return Forbid();
+
+            var ketQua = await _service.LayDanhSachChoDuyetAsync(
+                claimVaiTro.Value);
+
+            if (!ketQua.ThanhCong)
+                return Forbid();
+
+            return Ok(ketQua.DuLieu);
+        }
+
+        // POST: api/Dethi/5/duyet
+        // Bộ khảo thí duyệt đề thi
+        [HttpPost("{id}/duyet")]
+        [Authorize(Roles = "BoKhaoThi")]
+        public async Task<IActionResult> Duyet(int id)
+        {
+            var nguoiDungId = LayNguoiDungId();
+
+            if (nguoiDungId == null)
+                return Unauthorized("Không xác định được người dùng.");
+
+            var claimVaiTro = User.FindFirst(
+                System.Security.Claims.ClaimTypes.Role
+            ) ?? User.FindFirst("role");
+
+            if (claimVaiTro == null)
+                return Forbid();
+
+            var ketQua = await _service.DuyetAsync(
+                id,
+                nguoiDungId.Value,
+                claimVaiTro.Value);
+
+            if (!ketQua.ThanhCong)
+                return BadRequest(ketQua.ThongBao);
+
+            return Ok(ketQua.ThongBao);
+        }
+
+        // POST: api/Dethi/5/tu-choi
+        // Bộ khảo thí từ chối đề thi
+        [HttpPost("{id}/tu-choi")]
+        [Authorize(Roles = "BoKhaoThi")]
+        public async Task<IActionResult> TuChoi(
+            int id,
+            [FromBody] string lyDoTuChoi)
+        {
+            var nguoiDungId = LayNguoiDungId();
+
+            if (nguoiDungId == null)
+                return Unauthorized("Không xác định được người dùng.");
+
+            var claimVaiTro = User.FindFirst(
+                System.Security.Claims.ClaimTypes.Role
+            ) ?? User.FindFirst("role");
+
+            if (claimVaiTro == null)
+                return Forbid();
+
+            var ketQua = await _service.TuChoiAsync(
+                id,
+                nguoiDungId.Value,
+                claimVaiTro.Value,
+                lyDoTuChoi);
+
+            if (!ketQua.ThanhCong)
+                return BadRequest(ketQua.ThongBao);
 
             return Ok(ketQua.ThongBao);
         }

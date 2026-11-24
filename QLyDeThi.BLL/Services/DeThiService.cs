@@ -269,13 +269,34 @@ namespace QLyDeThi.BLL.Services
                 int nguoiDungId,
                 string vaiTro)
         {
-            if (string.IsNullOrWhiteSpace(trangThai))
+            // Danh sách trạng thái hợp lệ
+            var danhSachTrangThai = new[]
+            {
+                "Draft",
+                "Pending",
+                "Approved",
+                "Rejected"
+            };
+
+            // Kiểm tra và chuẩn hóa trạng thái
+            var trangThaiChuan = danhSachTrangThai.FirstOrDefault(
+                x => string.Equals(
+                    x,
+                    trangThai?.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
+
+            if (trangThaiChuan == null)
             {
                 return (
                     false,
-                    "Trạng thái không hợp lệ.",
-                    new List<DethiDTO>());
+                    "Trạng thái không hợp lệ. Chỉ chấp nhận Draft, Pending, Approved hoặc Rejected.",
+                    new List<DethiDTO>()
+                );
             }
+
+            trangThai = trangThaiChuan;
 
             List<Dethi> danhSach;
 
@@ -412,9 +433,13 @@ namespace QLyDeThi.BLL.Services
             if (deThi.NguoiTaoId != nguoiDungId)
                 return (false, "Bạn không phải người tạo đề thi này.");
 
-            // 3. Chỉ cập nhật đề thi Draft
-            if (deThi.TrangThai != "Draft")
-                return (false, "Chỉ được cập nhật đề thi ở trạng thái Draft.");
+            // 3. Chỉ cập nhật đề thi Draft hoặc Rejected
+            if (deThi.TrangThai != "Draft" &&
+                deThi.TrangThai != "Rejected")
+            {
+                return (false,
+                    "Chỉ được cập nhật đề thi ở trạng thái Draft hoặc Rejected.");
+            }
 
             // 4. Kiểm tra tiêu đề
             if (string.IsNullOrWhiteSpace(dto.TieuDe))
@@ -601,8 +626,12 @@ namespace QLyDeThi.BLL.Services
                 return (false, "Bạn không phải người tạo đề thi này.");
 
             // 3. Kiểm tra trạng thái
-            if (deThi.TrangThai != "Draft")
-                return (false, "Chỉ được sinh đề khi đề thi ở trạng thái Draft.");
+            if (deThi.TrangThai != "Draft" &&
+                deThi.TrangThai != "Rejected")
+            {
+                return (false,
+                    "Chỉ được sinh đề khi đề thi ở trạng thái Draft hoặc Rejected.");
+            }
 
             // 4. Kiểm tra cách tạo
             if (deThi.CachTao != "Random")
@@ -682,6 +711,252 @@ namespace QLyDeThi.BLL.Services
                 danhSachLienKet);
 
             return (true, "Sinh đề thi tự động thành công.");
-        } 
+        }
+
+        // Cập nhật danh sách câu hỏi của đề thi thủ công
+        public async Task<(bool ThanhCong, string ThongBao)>
+            CapNhatDanhSachCauHoiAsync(
+                int deThiId,
+                CapNhatDanhSachCauHoiDethiDTO dto,
+                int nguoiDungId)
+        {
+            // 1. Kiểm tra đề thi tồn tại
+            var deThi = await _repository.LayTheoIdAsync(deThiId);
+
+            if (deThi == null)
+                return (false, "Không tìm thấy đề thi.");
+
+            // 2. Kiểm tra người tạo đề
+            if (deThi.NguoiTaoId != nguoiDungId)
+                return (false, "Bạn không phải người tạo đề thi này.");
+
+            // 3. Kiểm tra trạng thái
+            if (deThi.TrangThai != "Draft" &&
+                deThi.TrangThai != "Rejected")
+            {
+                return (false,
+                    "Chỉ được cập nhật câu hỏi khi đề thi ở trạng thái Draft hoặc Rejected.");
+            }
+
+            // 4. Chỉ áp dụng cho đề thi thủ công
+            if (deThi.CachTao != "Manual")
+                return (false,
+                    "Chỉ được cập nhật danh sách câu hỏi cho đề thi thủ công.");
+
+            // 5. Kiểm tra danh sách câu hỏi
+            if (dto == null ||
+                dto.DanhSachCauHoi == null ||
+                !dto.DanhSachCauHoi.Any())
+            {
+                return (false, "Vui lòng chọn ít nhất một câu hỏi.");
+            }
+
+            // 6. Kiểm tra ID câu hỏi, thứ tự và điểm
+            if (dto.DanhSachCauHoi.Any(x =>
+                x.CauHoiId <= 0 ||
+                x.ThuTu <= 0 ||
+                x.Diem <= 0))
+            {
+                return (false,
+                    "Thông tin câu hỏi, thứ tự hoặc điểm không hợp lệ.");
+            }
+
+            // 7. Kiểm tra câu hỏi trùng nhau
+            var danhSachId = dto.DanhSachCauHoi
+                .Select(x => x.CauHoiId)
+                .ToList();
+
+            if (danhSachId.Distinct().Count() != danhSachId.Count)
+                return (false, "Danh sách không được có câu hỏi trùng nhau.");
+
+            // 8. Kiểm tra thứ tự câu hỏi trùng nhau
+            var danhSachThuTu = dto.DanhSachCauHoi
+                .Select(x => x.ThuTu)
+                .ToList();
+
+            if (danhSachThuTu.Distinct().Count() != danhSachThuTu.Count)
+                return (false, "Thứ tự câu hỏi không được trùng nhau.");
+
+            // 9. Kiểm tra tổng điểm
+            decimal tongDiem = dto.DanhSachCauHoi.Sum(x => x.Diem);
+
+            if (tongDiem != deThi.TongDiem)
+            {
+                return (false,
+                    $"Tổng điểm câu hỏi ({tongDiem}) phải bằng tổng điểm đề thi ({deThi.TongDiem}).");
+            }
+
+            // 10. Kiểm tra giáo viên được phân công môn học
+            var duocPhanCong = await _cauHoiRepository
+                .KiemTraPhanCongAsync(nguoiDungId, deThi.MonHocId);
+
+            if (!duocPhanCong)
+                return (false, "Bạn chưa được phân công môn học này.");
+
+            // 11. Kiểm tra câu hỏi tồn tại và thuộc đúng môn học
+            var danhSachCauHoi = await _cauHoiRepository
+                .LayTheoDanhSachIdAsync(danhSachId, deThi.MonHocId);
+
+            if (danhSachCauHoi.Count != danhSachId.Count)
+            {
+                return (false,
+                    "Có câu hỏi không tồn tại, không thuộc môn học hoặc đã bị ẩn.");
+            }
+
+            // 12. Tạo danh sách liên kết câu hỏi mới
+            var danhSachLienKet = dto.DanhSachCauHoi.Select(x =>
+                new Cauhoidethi
+                {
+                    DeThiId = deThiId,
+                    CauHoiId = x.CauHoiId,
+                    ThuTu = x.ThuTu,
+                    Diem = x.Diem
+                }).ToList();
+
+            // 13. Thay thế danh sách câu hỏi cũ
+            await _repository.ThayTheDanhSachCauHoiAsync(
+                deThiId,
+                danhSachLienKet);
+
+            return (true, "Cập nhật danh sách câu hỏi thành công.");
+        }
+
+
+        // Giáo viên gửi đề thi để Bộ khảo thí duyệt
+        public async Task<(bool ThanhCong, string ThongBao)> GuiDuyetAsync(
+            int deThiId,
+            int nguoiDungId)
+        {
+            // 1. Kiểm tra đề thi tồn tại
+            var deThi = await _repository.LayTheoIdAsync(deThiId);
+
+            if (deThi == null)
+                return (false, "Không tìm thấy đề thi.");
+
+            // 2. Kiểm tra người gửi có phải người tạo đề không
+            if (deThi.NguoiTaoId != nguoiDungId)
+                return (false, "Bạn không phải người tạo đề thi này.");
+
+            // 3. Chỉ gửi duyệt đề thi ở trạng thái Draft
+            if (deThi.TrangThai != "Draft" && deThi.TrangThai != "Rejected")
+            {
+                return (false, "Chỉ được gửi duyệt đề thi ở trạng thái Draft hoặc Rejected.");
+            }
+
+            // 4. Kiểm tra đề thi đã có câu hỏi chưa
+            bool daCoCauHoi = await _repository.KiemTraCoCauHoiAsync(deThiId);
+
+            if (!daCoCauHoi)
+                return (false, "Đề thi chưa có câu hỏi. Vui lòng hoàn thiện đề thi trước khi gửi duyệt.");
+
+            // 5. Chuyển trạng thái sang Pending
+            deThi.TrangThai = "Pending";
+
+            // Xóa thông tin duyệt cũ nếu có
+            deThi.NguoiDuyetId = null;
+            deThi.NgayDuyet = null;
+            deThi.LyDoTuChoi = null;
+
+            await _repository.CapNhatAsync(deThi);
+
+            return (true, "Gửi đề thi duyệt thành công.");
+        }
+
+        // Bộ khảo thí lấy danh sách đề thi đang chờ duyệt
+        public async Task<(bool ThanhCong, string ThongBao, List<DethiDTO> DuLieu)>
+            LayDanhSachChoDuyetAsync(string vaiTro)
+        {
+            // Chỉ Bộ khảo thí được xem danh sách chờ duyệt
+            if (vaiTro != "BoKhaoThi")
+            {
+                return (
+                    false,
+                    "Chỉ Bộ khảo thí được xem danh sách đề thi chờ duyệt.",
+                    new List<DethiDTO>()
+                );
+            }
+
+            // Lấy danh sách đề thi Pending
+            var danhSach = await _repository.LayDanhSachChoDuyetAsync();
+
+            return (
+                true,
+                "Lấy danh sách đề thi chờ duyệt thành công.",
+                danhSach.Select(ChuyenSangDTO).ToList()
+            );
+        }
+
+        // Bộ khảo thí duyệt đề thi
+        public async Task<(bool ThanhCong, string ThongBao)> DuyetAsync(
+            int deThiId,
+            int nguoiDuyetId,
+            string vaiTro)
+        {
+            // 1. Kiểm tra quyền
+            if (vaiTro != "BoKhaoThi")
+                return (false, "Chỉ Bộ khảo thí mới có quyền duyệt đề thi.");
+
+            // 2. Kiểm tra đề thi tồn tại
+            var deThi = await _repository.LayTheoIdAsync(deThiId);
+
+            if (deThi == null)
+                return (false, "Không tìm thấy đề thi.");
+
+            // 3. Chỉ duyệt đề thi đang chờ duyệt
+            if (deThi.TrangThai != "Pending")
+                return (false, "Chỉ được duyệt đề thi đang ở trạng thái Pending.");
+
+            // 4. Cập nhật thông tin duyệt
+            await _repository.CapNhatTrangThaiDuyetAsync(
+                deThi,
+                nguoiDuyetId,
+                "Approved",
+                null
+            );
+
+            return (true, "Duyệt đề thi thành công.");
+        }
+
+        // Bộ khảo thí từ chối đề thi
+        public async Task<(bool ThanhCong, string ThongBao)> TuChoiAsync(
+            int deThiId,
+            int nguoiDuyetId,
+            string vaiTro,
+            string lyDoTuChoi)
+        {
+            // 1. Kiểm tra quyền
+            if (vaiTro != "BoKhaoThi")
+                return (false, "Chỉ Bộ khảo thí mới có quyền từ chối đề thi.");
+
+            // 2. Kiểm tra lý do từ chối
+            if (string.IsNullOrWhiteSpace(lyDoTuChoi))
+                return (false, "Vui lòng nhập lý do từ chối.");
+
+            lyDoTuChoi = lyDoTuChoi.Trim();
+
+            if (lyDoTuChoi.Length > 500)
+                return (false, "Lý do từ chối không được vượt quá 500 ký tự.");
+
+            // 3. Kiểm tra đề thi tồn tại
+            var deThi = await _repository.LayTheoIdAsync(deThiId);
+
+            if (deThi == null)
+                return (false, "Không tìm thấy đề thi.");
+
+            // 4. Chỉ từ chối đề thi đang chờ duyệt
+            if (deThi.TrangThai != "Pending")
+                return (false, "Chỉ được từ chối đề thi đang ở trạng thái Pending.");
+
+            // 5. Cập nhật thông tin từ chối
+            await _repository.CapNhatTrangThaiDuyetAsync(
+                deThi,
+                nguoiDuyetId,
+                "Rejected",
+                lyDoTuChoi
+            );
+
+            return (true, "Từ chối đề thi thành công.");
+        }
+
     }
 }
