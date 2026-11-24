@@ -12,10 +12,14 @@ namespace QLyDeThi.API.Controllers
     public class DethiController : ControllerBase
     {
         private readonly DethiService _service;
+        private readonly DethiExportService _exportService;
 
-        public DethiController(DethiService service)
+        public DethiController(
+            DethiService service,
+            DethiExportService exportService)
         {
             _service = service;
+            _exportService = exportService;
         }
         private int? LayNguoiDungId()
         {
@@ -364,11 +368,16 @@ namespace QLyDeThi.API.Controllers
         }
 
         // GET: api/Dethi/cho-duyet
-        // Bộ khảo thí lấy danh sách đề thi chờ duyệt
+        // Trưởng bộ môn lấy danh sách đề thi chờ duyệt
         [HttpGet("cho-duyet")]
-        [Authorize(Roles = "BoKhaoThi")]
+        [Authorize(Roles = "TruongBoMon")]
         public async Task<IActionResult> LayDanhSachChoDuyet()
         {
+            var nguoiDungId = LayNguoiDungId();
+
+            if (nguoiDungId == null)
+                return Unauthorized("Không xác định được người dùng.");
+
             var claimVaiTro = User.FindFirst(
                 System.Security.Claims.ClaimTypes.Role
             ) ?? User.FindFirst("role");
@@ -377,7 +386,8 @@ namespace QLyDeThi.API.Controllers
                 return Forbid();
 
             var ketQua = await _service.LayDanhSachChoDuyetAsync(
-                claimVaiTro.Value);
+                claimVaiTro.Value,
+                nguoiDungId.Value);
 
             if (!ketQua.ThanhCong)
                 return Forbid();
@@ -385,10 +395,9 @@ namespace QLyDeThi.API.Controllers
             return Ok(ketQua.DuLieu);
         }
 
-        // POST: api/Dethi/5/duyet
-        // Bộ khảo thí duyệt đề thi
+        // Trưởng bộ môn duyệt đề thi
         [HttpPost("{id}/duyet")]
-        [Authorize(Roles = "BoKhaoThi")]
+        [Authorize(Roles = "TruongBoMon")]
         public async Task<IActionResult> Duyet(int id)
         {
             var nguoiDungId = LayNguoiDungId();
@@ -414,10 +423,9 @@ namespace QLyDeThi.API.Controllers
             return Ok(ketQua.ThongBao);
         }
 
-        // POST: api/Dethi/5/tu-choi
-        // Bộ khảo thí từ chối đề thi
+        // Trưởng bộ môn từ chối đề thi
         [HttpPost("{id}/tu-choi")]
-        [Authorize(Roles = "BoKhaoThi")]
+        [Authorize(Roles = "TruongBoMon")]
         public async Task<IActionResult> TuChoi(
             int id,
             [FromBody] string lyDoTuChoi)
@@ -444,6 +452,56 @@ namespace QLyDeThi.API.Controllers
                 return BadRequest(ketQua.ThongBao);
 
             return Ok(ketQua.ThongBao);
+        }
+
+        // Xuất đề thi ra file Word
+        [HttpGet("{id}/xuat-word")]
+        [Authorize(Roles = "BoKhaoThi")]
+        public async Task<IActionResult> XuatWord(int id)
+        {
+            var ketQua = await _exportService.XuatWordAsync(
+                id,
+                "BoKhaoThi");
+
+            if (!ketQua.ThanhCong)
+            {
+                return BadRequest(new
+                {
+                    thongBao = ketQua.ThongBao
+                });
+            }
+
+            var tenFile = $"DeThi_{id}.docx";
+
+            return File(
+                ketQua.DuLieu!,
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                tenFile);
+        }
+
+        // Xuất đề thi ra file PDF
+        [HttpGet("{id}/xuat-pdf")]
+        [Authorize(Roles = "BoKhaoThi")]
+        public async Task<IActionResult> XuatPdf(int id)
+        {
+            var ketQua = await _exportService.XuatPdfAsync(
+                id,
+                "BoKhaoThi");
+
+            if (!ketQua.ThanhCong)
+            {
+                return BadRequest(new
+                {
+                    thongBao = ketQua.ThongBao
+                });
+            }
+
+            var tenFile = $"DeThi_{id}.pdf";
+
+            return File(
+                ketQua.DuLieu!,
+                "application/pdf",
+                tenFile);
         }
 
     }

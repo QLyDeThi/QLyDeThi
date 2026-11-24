@@ -862,22 +862,43 @@ namespace QLyDeThi.BLL.Services
             return (true, "Gửi đề thi duyệt thành công.");
         }
 
-        // Bộ khảo thí lấy danh sách đề thi đang chờ duyệt
+        // Trưởng bộ môn lấy danh sách đề thi đang chờ duyệt
         public async Task<(bool ThanhCong, string ThongBao, List<DethiDTO> DuLieu)>
-            LayDanhSachChoDuyetAsync(string vaiTro)
+            LayDanhSachChoDuyetAsync(string vaiTro, int nguoiDungId)
         {
-            // Chỉ Bộ khảo thí được xem danh sách chờ duyệt
-            if (vaiTro != "BoKhaoThi")
+            if (vaiTro != "TruongBoMon")
             {
                 return (
                     false,
-                    "Chỉ Bộ khảo thí được xem danh sách đề thi chờ duyệt.",
+                    "Chỉ Trưởng bộ môn được xem danh sách đề thi chờ duyệt.",
                     new List<DethiDTO>()
                 );
             }
 
-            // Lấy danh sách đề thi Pending
+            // Lấy các môn học được phân công cho trưởng bộ môn
+            var nguoiDung = await _phanCongRepository
+                .LayTheoNguoiDungIdAsync(nguoiDungId);
+
+            if (nguoiDung == null)
+            {
+                return (
+                    false,
+                    "Không tìm thấy tài khoản.",
+                    new List<DethiDTO>()
+                );
+            }
+
+            var danhSachMonHocId = nguoiDung.MonHocs
+                .Select(x => x.Id)
+                .ToList();
+
+            // Lấy đề đang chờ duyệt
             var danhSach = await _repository.LayDanhSachChoDuyetAsync();
+
+            // Chỉ giữ đề thuộc môn được phân công
+            danhSach = danhSach
+                .Where(x => danhSachMonHocId.Contains(x.MonHocId))
+                .ToList();
 
             return (
                 true,
@@ -886,15 +907,15 @@ namespace QLyDeThi.BLL.Services
             );
         }
 
-        // Bộ khảo thí duyệt đề thi
+        // Trưởng bộ môn duyệt đề thi
         public async Task<(bool ThanhCong, string ThongBao)> DuyetAsync(
             int deThiId,
             int nguoiDuyetId,
             string vaiTro)
         {
             // 1. Kiểm tra quyền
-            if (vaiTro != "BoKhaoThi")
-                return (false, "Chỉ Bộ khảo thí mới có quyền duyệt đề thi.");
+            if (vaiTro != "TruongBoMon")
+                return (false, "Chỉ Trưởng bộ môn mới có quyền duyệt đề thi.");
 
             // 2. Kiểm tra đề thi tồn tại
             var deThi = await _repository.LayTheoIdAsync(deThiId);
@@ -902,11 +923,18 @@ namespace QLyDeThi.BLL.Services
             if (deThi == null)
                 return (false, "Không tìm thấy đề thi.");
 
-            // 3. Chỉ duyệt đề thi đang chờ duyệt
+            // 3. Kiểm tra môn học được phân công
+            var duocPhanCong = await _phanCongRepository
+                .KiemTraPhanCongAsync(nguoiDuyetId, deThi.MonHocId);
+
+            if (!duocPhanCong)
+                return (false, "Bạn không được phân công môn học của đề thi này.");
+
+            // 4. Chỉ duyệt đề đang Pending
             if (deThi.TrangThai != "Pending")
                 return (false, "Chỉ được duyệt đề thi đang ở trạng thái Pending.");
 
-            // 4. Cập nhật thông tin duyệt
+            // 5. Cập nhật thông tin duyệt
             await _repository.CapNhatTrangThaiDuyetAsync(
                 deThi,
                 nguoiDuyetId,
@@ -917,7 +945,7 @@ namespace QLyDeThi.BLL.Services
             return (true, "Duyệt đề thi thành công.");
         }
 
-        // Bộ khảo thí từ chối đề thi
+        // Trưởng bộ môn từ chối đề thi
         public async Task<(bool ThanhCong, string ThongBao)> TuChoiAsync(
             int deThiId,
             int nguoiDuyetId,
@@ -925,8 +953,8 @@ namespace QLyDeThi.BLL.Services
             string lyDoTuChoi)
         {
             // 1. Kiểm tra quyền
-            if (vaiTro != "BoKhaoThi")
-                return (false, "Chỉ Bộ khảo thí mới có quyền từ chối đề thi.");
+            if (vaiTro != "TruongBoMon")
+                return (false, "Chỉ Trưởng bộ môn mới có quyền từ chối đề thi.");
 
             // 2. Kiểm tra lý do từ chối
             if (string.IsNullOrWhiteSpace(lyDoTuChoi))
@@ -943,11 +971,18 @@ namespace QLyDeThi.BLL.Services
             if (deThi == null)
                 return (false, "Không tìm thấy đề thi.");
 
-            // 4. Chỉ từ chối đề thi đang chờ duyệt
+            // 4. Kiểm tra môn học được phân công
+            var duocPhanCong = await _phanCongRepository
+                .KiemTraPhanCongAsync(nguoiDuyetId, deThi.MonHocId);
+
+            if (!duocPhanCong)
+                return (false, "Bạn không được phân công môn học của đề thi này.");
+
+            // 5. Chỉ từ chối đề đang Pending
             if (deThi.TrangThai != "Pending")
                 return (false, "Chỉ được từ chối đề thi đang ở trạng thái Pending.");
 
-            // 5. Cập nhật thông tin từ chối
+            // 6. Cập nhật thông tin từ chối
             await _repository.CapNhatTrangThaiDuyetAsync(
                 deThi,
                 nguoiDuyetId,

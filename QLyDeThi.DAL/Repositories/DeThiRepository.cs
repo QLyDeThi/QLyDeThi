@@ -230,5 +230,18 @@ namespace QLyDeThi.DAL.Repositories
 
             await _context.SaveChangesAsync();
         }
+
+        // Lấy đầy đủ dữ liệu đề thi phục vụ chức năng xuất đề
+        public async Task<Dethi?> LayDuLieuXuatDeThiAsync(int deThiId)
+        {
+            return await _context.Dethis
+                .Include(x => x.MonHoc)
+                .Include(x => x.Cauhoidethis)
+                    .ThenInclude(x => x.CauHoi)
+                        .ThenInclude(x => x.Dapans)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == deThiId);
+        }
+
     }
 }

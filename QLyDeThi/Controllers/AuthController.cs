@@ -1,4 +1,7 @@
-﻿
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QLyDeThi.BLL.Services;
 using QLyDeThi.DTO.NguoiDung;
@@ -9,56 +12,73 @@ namespace QLyDeThi.Controllers
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
-        private readonly AuthService _service;
+        private readonly NguoiDungService _service;
 
-        public AuthController(AuthService service)
+        public AuthController(NguoiDungService service)
         {
             _service = service;
         }
 
-        // Đăng nhập
-        [HttpPost("dang-nhap")]
-        public async Task<IActionResult> DangNhap(
-            [FromBody] DangNhapDTO dto)
+        // POST /api/auth/login
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] DangNhapDTO dto)
         {
-            var ketQua = await _service.DangNhapAsync(dto);
+            var kq = await _service.DangNhapAsync(dto);
 
-            if (!ketQua.ThanhCong)
+            if (!kq.ThanhCong)
             {
-                return Unauthorized(new
-                {
-                    thanhCong = false,
-                    thongBao = ketQua.ThongBao
-                });
+                return Unauthorized(new { thongBao = kq.ThongBao });
             }
 
-            return Ok(new
+            var nguoiDung = kq.NguoiDung!;
+
+            // Vai trò lấy từ CSDL được ghi vào cookie đăng nhập
+            var claims = new List<Claim>
             {
-                thanhCong = true,
-                thongBao = ketQua.ThongBao,
-                duLieu = ketQua.DuLieu
-            });
+                new Claim(ClaimTypes.NameIdentifier, nguoiDung.Id.ToString()),
+                new Claim(ClaimTypes.Name, nguoiDung.TenDangNhap),
+                new Claim("HoTen", nguoiDung.HoTen),
+                new Claim(ClaimTypes.Role, nguoiDung.VaiTro)
+            };
+
+            var identity = new ClaimsIdentity(
+                claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity));
+
+            return Ok(new { thongBao = kq.ThongBao, nguoiDung });
         }
 
-        // Kiểm tra thông tin người dùng từ JWT
-        [HttpGet("thong-tin")]
-        [Microsoft.AspNetCore.Authorization.Authorize]
-        public IActionResult LayThongTin()
+        // POST /api/auth/logout
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
         {
-            return Ok(new
-            {
-                thanhCong = true,
-                id = User.FindFirst(
-                    System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme);
 
-                tenDangNhap = User.Identity?.Name,
-
-                vaiTro = User.FindFirst(
-                    System.Security.Claims.ClaimTypes.Role)?.Value,
-
-                thongBao = "Token hợp lệ!"
-            });
+            return Ok(new { thongBao = "Đã đăng xuất!" });
         }
 
+        // GET /api/auth/me  - giao diện gọi khi tải lại trang để biết ai đang đăng nhập
+        [Authorize]
+        [HttpGet("me")]
+        public async Task<IActionResult> Me()
+        {
+            int id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            // Đọc lại CSDL để biết tài khoản còn hoạt động và vai trò hiện tại
+            var nguoiDung = await _service.LayTheoIdAsync(id);
+
+            if (nguoiDung == null || nguoiDung.HoatDong != true)
+            {
+                await HttpContext.SignOutAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme);
+                return Unauthorized(new { thongBao = "Phiên đăng nhập không còn hợp lệ!" });
+            }
+
+            return Ok(new { nguoiDung });
+        }
     }
 }
