@@ -11,7 +11,5 @@
         public decimal TongDiem { get; set; }
 
         public string CachTao { get; set; } = null!;
-
-        public int NguoiTaoId { get; set; }
     }
 }
