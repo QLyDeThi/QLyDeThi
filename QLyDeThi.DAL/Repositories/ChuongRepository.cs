@@ -88,6 +88,30 @@ namespace QLyDeThi.DAL.Repositories
                     x.Id != id);
         }
 
+        // Kiểm tra thứ tự chương đã tồn tại trong cùng môn học
+        public async Task<bool> KiemTraThuTuChuongAsync(
+            int monHocId,
+            int thuTu)
+        {
+            return await _context.Chuongs
+                .AnyAsync(x =>
+                    x.MonHocId == monHocId &&
+                    x.ThuTu == thuTu);
+        }
+
+        // Kiểm tra thứ tự chương đã tồn tại khi cập nhật
+        public async Task<bool> KiemTraThuTuChuongAsync(
+            int monHocId,
+            int thuTu,
+            int id)
+        {
+            return await _context.Chuongs
+                .AnyAsync(x =>
+                    x.MonHocId == monHocId &&
+                    x.ThuTu == thuTu &&
+                    x.Id != id);
+        }
+
         // Thêm chương
         public async Task ThemAsync(Chuong chuong)
         {

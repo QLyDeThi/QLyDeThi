@@ -479,6 +479,29 @@ namespace QLyDeThi.API.Controllers
                 tenFile);
         }
 
+        // Xuất đáp án đề thi ra file Word
+        [HttpGet("{id}/xuat-dap-an-word")]
+        [Authorize(Roles = "BoKhaoThi")]
+        public async Task<IActionResult> XuatDapAnWord(int id)
+        {
+            var ketQua = await _exportService.XuatDapAnWordAsync(
+                id,
+                "BoKhaoThi");
+
+            if (!ketQua.ThanhCong)
+            {
+                return BadRequest(new
+                {
+                    thongBao = ketQua.ThongBao
+                });
+            }
+
+            return File(
+                ketQua.DuLieu!,
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                $"DapAn_DeThi_{id}.docx");
+        }
+
         // Xuất đề thi ra file PDF
         [HttpGet("{id}/xuat-pdf")]
         [Authorize(Roles = "BoKhaoThi")]
@@ -502,6 +525,29 @@ namespace QLyDeThi.API.Controllers
                 ketQua.DuLieu!,
                 "application/pdf",
                 tenFile);
+        }
+
+        // Xuất đáp án đề thi ra file PDF
+        [HttpGet("{id}/xuat-dap-an-pdf")]
+        [Authorize(Roles = "BoKhaoThi")]
+        public async Task<IActionResult> XuatDapAnPdf(int id)
+        {
+            var ketQua = await _exportService.XuatDapAnPdfAsync(
+                id,
+                "BoKhaoThi");
+
+            if (!ketQua.ThanhCong)
+            {
+                return BadRequest(new
+                {
+                    thongBao = ketQua.ThongBao
+                });
+            }
+
+            return File(
+                ketQua.DuLieu!,
+                "application/pdf",
+                $"DapAn_DeThi_{id}.pdf");
         }
 
     }
