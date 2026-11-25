@@ -8,6 +8,7 @@ using QLyDeThi.BLL.Settings;
 using QLyDeThi.DAL.Data;
 using QLyDeThi.DAL.Repositories;
 
+
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,7 +36,10 @@ builder.Services.AddScoped<ChuongRepository>();
 builder.Services.AddScoped<CauHoiRepository>();
 builder.Services.AddScoped<DethiRepository>();
 builder.Services.AddScoped<DapAnRepository>();
-builder.Services.AddScoped<MaTranDeRepository>();   
+builder.Services.AddScoped<MaTranDeRepository>();
+builder.Services.AddScoped<NhatKyGuiMailRepository>();
+builder.Services.AddScoped<XacMinhOtpRepository>();
+builder.Services.AddScoped<XacMinhOtpService>();
 
 // 4. Đăng ký Services
 // 5. Services
@@ -139,7 +143,70 @@ app.UseHttpsRedirection();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+
 app.UseAuthentication();
+
+// Kiểm tra người dùng có bắt buộc đổi mật khẩu lần đầu không.
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        string? path = context.Request.Path.Value;
+
+        bool duocPhepTruyCap =
+            path == "/api/auth/change-password" ||
+            path == "/api/auth/logout" ||
+            path == "/api/auth/me" ||
+            path == "/api/auth/forgot-password" ||
+            path == "/api/auth/reset-password";
+
+        if (!duocPhepTruyCap)
+        {
+            var idClaim = context.User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier
+            )?.Value;
+
+            if (!int.TryParse(idClaim, out int nguoiDungId))
+            {
+                context.Response.StatusCode =
+                    StatusCodes.Status401Unauthorized;
+                return;
+            }
+
+            using var scope = context.RequestServices.CreateScope();
+
+            var repository = scope.ServiceProvider
+                .GetRequiredService<NguoiDungRepository>();
+
+            var nguoiDung = await repository.LayTheoIdAsync(nguoiDungId);
+
+            if (nguoiDung == null || nguoiDung.HoatDong != true)
+            {
+                context.Response.StatusCode =
+                    StatusCodes.Status401Unauthorized;
+                return;
+            }
+
+            if (nguoiDung.BatDoiMatKhau == true)
+            {
+                context.Response.StatusCode =
+                    StatusCodes.Status403Forbidden;
+
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    thanhCong = false,
+                    batDoiMatKhau = true,
+                    thongBao = "Bạn phải đổi mật khẩu trước khi sử dụng hệ thống!"
+                });
+
+                return;
+            }
+        }
+    }
+
+    await next();
+});
+
 app.UseAuthorization();
 // 9. Ánh xạ API Controller
 // 10. Ánh xạ Controller

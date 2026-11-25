@@ -36,6 +36,13 @@ namespace QLyDeThi.DAL.Repositories
                 .FirstOrDefaultAsync(x => x.TenDangNhap == tenDangNhap);
         }
 
+        // Lấy người dùng theo email
+        public async Task<Nguoidung?> LayTheoEmailAsync(string email)
+        {
+            return await _context.Nguoidungs
+                .FirstOrDefaultAsync(x => x.Email == email);
+        }
+
         // Kiểm tra mã người dùng đã tồn tại
         public async Task<bool> KiemTraMaNguoiDungAsync(string maNguoiDung)
         {

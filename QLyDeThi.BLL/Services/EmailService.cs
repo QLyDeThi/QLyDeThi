@@ -2,20 +2,29 @@
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
-
 using QLyDeThi.BLL.Settings;
+using QLyDeThi.DAL.Entities;
+using QLyDeThi.DAL.Repositories;
 
 namespace QLyDeThi.BLL.Services
 {
     public class EmailService : IEmailService
     {
         private readonly EmailSettings _settings;
+        private readonly NhatKyGuiMailRepository _repository;
+        private readonly ILogger<EmailService> _logger;
 
-        public EmailService(IOptions<EmailSettings> options)
+        public EmailService(
+            IOptions<EmailSettings> options,
+            NhatKyGuiMailRepository repository,
+            ILogger<EmailService> logger)
         {
             _settings = options.Value;
+            _repository = repository;
+            _logger = logger;
         }
 
         public async Task SendEmailAsync(
@@ -23,68 +32,111 @@ namespace QLyDeThi.BLL.Services
             string subject,
             string htmlBody,
             string? plainTextBody = null,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            int? nguoiDungId = null,
+            string loaiEmail = "Khac")
         {
-            if (string.IsNullOrWhiteSpace(recipientEmail))
-                throw new ArgumentException("Email người nhận không được để trống.");
-
-            if (string.IsNullOrWhiteSpace(_settings.SmtpHost) ||
-                string.IsNullOrWhiteSpace(_settings.SenderEmail) ||
-                string.IsNullOrWhiteSpace(_settings.Username) ||
-                string.IsNullOrWhiteSpace(_settings.Password))
+            var nhatKy = new Nhatkyguimail
             {
-                throw new InvalidOperationException(
-                    "Cấu hình SMTP chưa đầy đủ."
-                );
-            }
-
-            var message = new MimeMessage();
-
-            message.From.Add(
-                new MailboxAddress(
-                    _settings.SenderName,
-                    _settings.SenderEmail
-                )
-            );
-
-            message.To.Add(
-                MailboxAddress.Parse(recipientEmail)
-            );
-
-            message.Subject = subject;
-
-            var bodyBuilder = new BodyBuilder
-            {
-                HtmlBody = htmlBody,
-                TextBody = plainTextBody
+                NguoiDungId = nguoiDungId,
+                EmailNguoiNhan = recipientEmail,
+                LoaiEmail = loaiEmail,
+                TieuDe = subject,
+                ThanhCong = false
             };
 
-            message.Body = bodyBuilder.ToMessageBody();
+            try
+            {
+                if (string.IsNullOrWhiteSpace(recipientEmail))
+                {
+                    throw new ArgumentException(
+                        "Email người nhận không được để trống.");
+                }
 
-            using var client = new SmtpClient();
+                if (string.IsNullOrWhiteSpace(_settings.SmtpHost) ||
+                    string.IsNullOrWhiteSpace(_settings.SenderEmail) ||
+                    string.IsNullOrWhiteSpace(_settings.Username) ||
+                    string.IsNullOrWhiteSpace(_settings.Password))
+                {
+                    throw new InvalidOperationException(
+                        "Cấu hình SMTP chưa đầy đủ.");
+                }
 
-            await client.ConnectAsync(
-                _settings.SmtpHost,
-                _settings.SmtpPort,
-                SecureSocketOptions.StartTls,
-                cancellationToken
-            );
+                var message = new MimeMessage();
 
-            await client.AuthenticateAsync(
-                _settings.Username,
-                _settings.Password,
-                cancellationToken
-            );
+                message.From.Add(
+                    new MailboxAddress(
+                        _settings.SenderName,
+                        _settings.SenderEmail
+                    )
+                );
 
-            await client.SendAsync(
-                message,
-                cancellationToken
-            );
+                message.To.Add(
+                    MailboxAddress.Parse(recipientEmail)
+                );
 
-            await client.DisconnectAsync(
-                true,
-                cancellationToken
-            );
+                message.Subject = subject;
+
+                var bodyBuilder = new BodyBuilder
+                {
+                    HtmlBody = htmlBody,
+                    TextBody = plainTextBody
+                };
+
+                message.Body = bodyBuilder.ToMessageBody();
+
+                using var client = new SmtpClient();
+
+                await client.ConnectAsync(
+                    _settings.SmtpHost,
+                    _settings.SmtpPort,
+                    SecureSocketOptions.StartTls,
+                    cancellationToken
+                );
+
+                await client.AuthenticateAsync(
+                    _settings.Username,
+                    _settings.Password,
+                    cancellationToken
+                );
+
+                await client.SendAsync(
+                    message,
+                    cancellationToken
+                );
+
+                await client.DisconnectAsync(
+                    true,
+                    cancellationToken
+                );
+
+                nhatKy.ThanhCong = true;
+            }
+            catch (Exception ex)
+            {
+                nhatKy.ThanhCong = false;
+
+                nhatKy.ThongBaoLoi = ex.Message.Length > 500
+                    ? ex.Message[..500]
+                    : ex.Message;
+
+                throw;
+            }
+            finally
+            {
+                try
+                {
+                    await _repository.ThemAsync(nhatKy);
+                }
+                catch (Exception logException)
+                {
+                    _logger.LogError(
+                        logException,
+                        "Không thể lưu nhật ký gửi email đến {EmailNguoiNhan}.",
+                        recipientEmail
+                    );
+                }
+            }
         }
     }
 }

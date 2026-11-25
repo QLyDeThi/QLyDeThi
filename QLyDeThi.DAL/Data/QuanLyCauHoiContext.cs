@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using QLyDeThi.DAL.Entities;
@@ -29,6 +30,8 @@ public partial class QuanLyCauHoiContext : DbContext
     public virtual DbSet<Nguoidung> Nguoidungs { get; set; }
 
     public virtual DbSet<Nhatkyguimail> Nhatkyguimails { get; set; }
+
+    public virtual DbSet<Xacminhotp> Xacminhopts { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -129,11 +132,14 @@ public partial class QuanLyCauHoiContext : DbContext
             entity.Property(e => e.CachTao).HasMaxLength(20);
             entity.Property(e => e.LyDoTuChoi).HasMaxLength(500);
             entity.Property(e => e.NgayDuyet).HasColumnType("datetime");
+
             entity.Property(e => e.NgayTao)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
+
             entity.Property(e => e.TieuDe).HasMaxLength(200);
             entity.Property(e => e.TongDiem).HasPrecision(5, 2);
+
             entity.Property(e => e.TrangThai)
                 .HasMaxLength(20)
                 .HasDefaultValueSql("'Draft'");
@@ -187,6 +193,7 @@ public partial class QuanLyCauHoiContext : DbContext
             entity.Property(e => e.HoatDong)
                 .IsRequired()
                 .HasDefaultValueSql("'1'");
+
             entity.Property(e => e.MaMon).HasMaxLength(20);
             entity.Property(e => e.TenMon).HasMaxLength(100);
         });
@@ -198,24 +205,27 @@ public partial class QuanLyCauHoiContext : DbContext
             entity.ToTable("nguoidung");
 
             entity.HasIndex(e => e.Email, "Email").IsUnique();
-
             entity.HasIndex(e => e.MaNguoiDung, "MaNguoiDung").IsUnique();
-
             entity.HasIndex(e => e.TenDangNhap, "TenDangNhap").IsUnique();
 
             entity.Property(e => e.BatDoiMatKhau)
                 .IsRequired()
                 .HasDefaultValueSql("'1'");
+
             entity.Property(e => e.Email).HasMaxLength(150);
             entity.Property(e => e.HoTen).HasMaxLength(100);
+
             entity.Property(e => e.HoatDong)
                 .IsRequired()
                 .HasDefaultValueSql("'1'");
+
             entity.Property(e => e.MaNguoiDung).HasMaxLength(30);
             entity.Property(e => e.MatKhauMaHoa).HasMaxLength(255);
+
             entity.Property(e => e.NgayTao)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
+
             entity.Property(e => e.SoDienThoai).HasMaxLength(20);
             entity.Property(e => e.TenDangNhap).HasMaxLength(50);
             entity.Property(e => e.VaiTro).HasMaxLength(20);
@@ -247,15 +257,70 @@ public partial class QuanLyCauHoiContext : DbContext
 
             entity.HasIndex(e => e.NguoiDungId, "FK_NKGM_NguoiDung");
 
+            entity.Property(e => e.EmailNguoiNhan)
+                .HasMaxLength(150);
+
+            entity.Property(e => e.LoaiEmail)
+                .IsRequired()
+                .HasMaxLength(50)
+                .HasDefaultValueSql("'Khac'");
+
+            entity.Property(e => e.TieuDe)
+                .HasMaxLength(255);
+
             entity.Property(e => e.ThoiGianGui)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
-            entity.Property(e => e.ThongBaoLoi).HasMaxLength(500);
 
-            entity.HasOne(d => d.NguoiDung).WithMany(p => p.Nhatkyguimails)
+            entity.Property(e => e.ThongBaoLoi)
+                .HasMaxLength(500);
+
+            entity.HasOne(d => d.NguoiDung)
+                .WithMany(p => p.Nhatkyguimails)
                 .HasForeignKey(d => d.NguoiDungId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_NKGM_NguoiDung");
+        });
+
+        modelBuilder.Entity<Xacminhotp>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("xacminhotp");
+
+            entity.HasIndex(e => e.NguoiDungId, "IX_XacMinhOTP_NguoiDungId");
+            entity.HasIndex(e => e.ThoiGianHetHan, "IX_XacMinhOTP_ThoiGianHetHan");
+
+            entity.Property(e => e.EmailNguoiNhan)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            entity.Property(e => e.MaOtpHash)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            entity.Property(e => e.ThoiGianHetHan)
+                .HasColumnType("datetime");
+
+            entity.Property(e => e.SoLanNhapSai)
+                .HasDefaultValue((byte)0);
+
+            entity.Property(e => e.DaSuDung)
+                .HasDefaultValue(false);
+
+            entity.Property(e => e.ThoiGianTao)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("datetime");
+
+            entity.Property(e => e.ThoiGianSuDung)
+                .HasColumnType("datetime");
+
+            entity.HasOne(d => d.NguoiDung)
+                .WithMany()
+                .HasForeignKey(d => d.NguoiDungId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_XacMinhOTP_NguoiDung");
         });
 
         OnModelCreatingPartial(modelBuilder);

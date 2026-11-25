@@ -8,7 +8,9 @@ namespace QLyDeThi.BLL.Services
             string subject,
             string htmlBody,
             string? plainTextBody = null,
-            CancellationToken cancellationToken = default
+            CancellationToken cancellationToken = default,
+            int? nguoiDungId = null,
+            string loaiEmail = "Khac"
         );
     }
 }
