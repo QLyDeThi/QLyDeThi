@@ -193,13 +193,12 @@ namespace QLyDeThi.BLL.Services
                     loaiEmail: "GuiThongTinTaiKhoan"
                 );
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 return (
-                    true,
-                    "Tài khoản đã được tạo nhưng gửi email thất bại. " +
-                    "Tài khoản hiện đang bị khóa. " +
-                    "Vui lòng kiểm tra nhật ký gửi email và xử lý gửi lại."
+                    false,
+                    $"Đã tạo tài khoản nhưng gửi email thất bại. " +
+                    $"Tài khoản hiện đang bị khóa. Lỗi: {ex.Message}"
                 );
             }
 
