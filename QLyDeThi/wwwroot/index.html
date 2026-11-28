@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!--
+  index.html - CHỈ chứa khung trang. Không có logic, không có dữ liệu.
+  Mỗi màn hình nằm trong js/views/, mỗi thành phần dùng chung nằm trong js/components/.
+-->
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -6,29 +10,31 @@
     <title>ExamManager - Quản lý đề thi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/dashboard.css">
+
+    <!-- CSS: thứ tự bên dưới là thứ tự cascade, đừng đổi chỗ -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout/shell.css">
+    <link rel="stylesheet" href="css/components/section.css">
+    <link rel="stylesheet" href="css/components/stats.css">
+    <link rel="stylesheet" href="css/components/panels.css">
+    <link rel="stylesheet" href="css/components/table.css">
+    <link rel="stylesheet" href="css/motion.css">
+    <link rel="stylesheet" href="css/theme/space.css">
+    <link rel="stylesheet" href="css/views/home.css">
+    <link rel="stylesheet" href="css/theme/roles.css">
+    <link rel="stylesheet" href="css/views/login.css">
+    <link rel="stylesheet" href="css/components/forms-modal.css">
+    <link rel="stylesheet" href="css/views/role-widgets.css">
+    <link rel="stylesheet" href="css/responsive-role.css">
+    <link rel="stylesheet" href="css/views/auth.css">
+    <link rel="stylesheet" href="css/views/admin.css">
 </head>
 <body>
 
-    <!-- ĐĂNG NHẬP -->
-    <section id="login" class="login" hidden>
-        <div class="login-hero">
-            <div class="logo"><div class="logo-icon">E</div><div><h2>ExamManager</h2><span>HỆ THỐNG QUẢN LÝ ĐỀ THI</span></div></div>
-            <span class="hero-chip">Dành cho nhà trường</span>
-            <h1><mark>Quản lý đề thi</mark> cho mọi vai trò</h1>
-            <p class="hero-sub">Mỗi người một giao diện riêng: quản trị, soạn đề, duyệt đề và xuất đề, tất cả trong một hệ thống.</p>
-        </div>
-        <form id="loginForm" class="login-card" autocomplete="off">
-            <h2>Đăng nhập</h2>
-            <p class="muted">Dùng tài khoản được cấp trong hệ thống. Giao diện sẽ tự mở theo vai trò của bạn.</p>
-            <div class="field"><label for="l-user">Tên đăng nhập</label><input id="l-user" required></div>
-            <div class="field"><label for="l-pass">Mật khẩu</label><input id="l-pass" type="password" required></div>
-            <p id="l-err" class="form-err" hidden></p>
-            <button class="btn-orange wide" id="l-btn" type="submit">Đăng nhập</button>
-        </form>
-    </section>
+    <!-- Màn hình đăng nhập: nội dung do js/views/login.js dựng -->
+    <section id="login" class="login" hidden></section>
 
-    <!-- ỨNG DỤNG -->
+    <!-- Khung ứng dụng sau khi đăng nhập -->
     <div class="app" id="app" hidden>
         <aside class="sidebar" id="sidebar">
             <div class="logo">
@@ -37,7 +43,7 @@
             </div>
             <div class="menu-title">MENU CHÍNH</div>
             <nav class="menu" id="menu"></nav>
-            <div class="storage-card" id="sideCard"></div>
+            <div class="storage-card" id="sideCard" hidden></div>
             <div class="sidebar-bottom">
                 <div class="user-avatar" id="avatar"></div>
                 <div class="user-info"><strong id="whoName"></strong><span id="whoRole"></span></div>
@@ -57,12 +63,13 @@
                 <div class="topbar-right">
                     <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng tối">☀️</button>
                     <div class="dropdown">
-                        <button class="icon-btn notification" id="bellBtn" aria-label="Thông báo">🔔<i class="dot" id="bellDot">0</i></button>
+                        <button class="icon-btn notification" id="bellBtn" aria-label="Thông báo">🔔<i class="dot hide" id="bellDot">0</i></button>
                         <div class="dropdown-menu" id="bellMenu"></div>
                     </div>
                     <div class="topbar-user" id="topAvatar"></div>
                 </div>
             </header>
+            <!-- Mỗi màn hình được vẽ vào đây -->
             <section class="content" id="view"></section>
         </main>
     </div>
@@ -70,8 +77,6 @@
     <div id="modalRoot"></div>
     <div class="toasts" id="toasts" aria-live="polite"></div>
 
-    <script src="js/data.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/app.js"></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>
