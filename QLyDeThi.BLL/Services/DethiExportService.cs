@@ -361,6 +361,169 @@ namespace QLyDeThi.BLL.Services
                 duLieuPdf);
         }
 
+
+        // =====================================================
+        // 4. XUẤT ĐÁP ÁN ĐỀ THI PDF
+        // =====================================================
+        public async Task<(bool ThanhCong, string ThongBao, byte[]? DuLieu)>
+            XuatDapAnPdfAsync(int deThiId, string vaiTro)
+        {
+            // Kiểm tra quyền
+            if (vaiTro != "BoKhaoThi")
+                return (false, "Chỉ Bộ khảo thí được phép xuất đáp án.", null);
+
+            // Lấy dữ liệu đề thi
+            var deThi = await _repository.LayDuLieuXuatDeThiAsync(deThiId);
+
+            if (deThi == null)
+                return (false, "Không tìm thấy đề thi.", null);
+
+            // Chỉ xuất đáp án của đề đã duyệt
+            if (deThi.TrangThai != "Approved")
+                return (false, "Chỉ được xuất đáp án của đề thi đã được duyệt.", null);
+
+            if (!deThi.Cauhoidethis.Any())
+                return (false, "Đề thi chưa có câu hỏi.", null);
+
+            // Cấu hình QuestPDF
+            QuestPDF.Settings.License = LicenseType.Community;
+            QuestPDF.Settings.UseSystemFonts = true;
+
+            var danhSachCauHoi = deThi.Cauhoidethis
+                .OrderBy(x => x.ThuTu)
+                .ToList();
+
+            var pdf = PdfDocument.Create(document =>
+            {
+                document.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+
+                    page.MarginTop(2, Unit.Centimetre);
+                    page.MarginBottom(2, Unit.Centimetre);
+                    page.MarginLeft(3, Unit.Centimetre);
+                    page.MarginRight(2, Unit.Centimetre);
+
+                    page.DefaultTextStyle(x =>
+                        x.FontFamily("Times New Roman")
+                         .FontSize(13));
+
+                    page.Content().Column(column =>
+                    {
+                        column.Spacing(5);
+
+                        // Tiêu đề
+                        column.Item()
+                            .AlignCenter()
+                            .Text("TRƯỜNG: ................................................");
+
+                        column.Item()
+                            .AlignCenter()
+                            .Text("ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM")
+                            .Bold()
+                            .FontSize(16);
+
+                        column.Item()
+                            .AlignCenter()
+                            .Text(deThi.TieuDe)
+                            .Bold()
+                            .FontSize(15);
+
+                        column.Item()
+                            .AlignCenter()
+                            .Text($"Môn học: {deThi.MonHoc.TenMon}");
+
+                        column.Item()
+                            .AlignCenter()
+                            .Text(
+                                $"Thời gian làm bài: {deThi.ThoiGianLam} phút    " +
+                                $"Tổng điểm: {deThi.TongDiem}");
+
+                        column.Item().PaddingVertical(5);
+
+                        // Đáp án từng câu
+                        foreach (var item in danhSachCauHoi)
+                        {
+                            var cauHoi = item.CauHoi;
+
+                            column.Item()
+                                .Text($"Câu {item.ThuTu}. ({item.Diem} điểm)")
+                                .Bold();
+
+                            // Đáp án trắc nghiệm
+                            if (cauHoi.LoaiCauHoi == "MultipleChoice")
+                            {
+                                var danhSachDapAn = cauHoi.Dapans
+                                    .OrderBy(x => x.Id)
+                                    .ToList();
+
+                                bool coDapAnDung = false;
+
+                                for (int i = 0; i < danhSachDapAn.Count; i++)
+                                {
+                                    var dapAn = danhSachDapAn[i];
+
+                                    if (dapAn.LaDapAnDung)
+                                    {
+                                        char kyTu = (char)('A' + i);
+
+                                        column.Item()
+                                            .Text($"Đáp án đúng: {kyTu}. {dapAn.NoiDung}");
+
+                                        coDapAnDung = true;
+                                    }
+                                }
+
+                                if (!coDapAnDung)
+                                {
+                                    column.Item()
+                                        .Text("Chưa thiết lập đáp án đúng.");
+                                }
+                            }
+                            // Hướng dẫn chấm tự luận
+                            else if (cauHoi.LoaiCauHoi == "Essay")
+                            {
+                                var danhSachTieuChi = cauHoi.Dapans
+                                    .OrderBy(x => x.Id)
+                                    .ToList();
+
+                                if (danhSachTieuChi.Any())
+                                {
+                                    column.Item()
+                                        .Text("Hướng dẫn chấm:")
+                                        .Bold();
+
+                                    for (int i = 0; i < danhSachTieuChi.Count; i++)
+                                    {
+                                        var tieuChi = danhSachTieuChi[i];
+
+                                        column.Item().Text(
+                                            $"Ý {i + 1}: {tieuChi.NoiDung} " +
+                                            $"({tieuChi.Diem} điểm)");
+                                    }
+                                }
+                                else
+                                {
+                                    column.Item()
+                                        .Text("Chưa thiết lập hướng dẫn chấm.");
+                                }
+                            }
+
+                            column.Item().PaddingBottom(8);
+                        }
+                    });
+                });
+            });
+
+            byte[] duLieuPdf = pdf.GeneratePdf();
+
+            return (
+                true,
+                "Xuất đáp án PDF thành công.",
+                duLieuPdf);
+        }
+
+
         // =====================================================
         // 3. HÀM HỖ TRỢ TẠO ĐOẠN VĂN BẢN WORD
         // =====================================================
@@ -418,5 +581,175 @@ namespace QLyDeThi.BLL.Services
 
             body.Append(paragraph);
         }
+
+
+        // =====================================================
+        // 3. XUẤT ĐÁP ÁN ĐỀ THI WORD
+        // =====================================================
+        public async Task<(bool ThanhCong, string ThongBao, byte[]? DuLieu)>
+            XuatDapAnWordAsync(int deThiId, string vaiTro)
+        {
+            // Kiểm tra quyền
+            if (vaiTro != "BoKhaoThi")
+                return (false, "Chỉ Bộ khảo thí được phép xuất đáp án.", null);
+
+            // Lấy dữ liệu đề thi
+            var deThi = await _repository.LayDuLieuXuatDeThiAsync(deThiId);
+
+            if (deThi == null)
+                return (false, "Không tìm thấy đề thi.", null);
+
+            // Chỉ xuất đáp án của đề đã duyệt
+            if (deThi.TrangThai != "Approved")
+                return (false, "Chỉ được xuất đáp án của đề thi đã được duyệt.", null);
+
+            if (!deThi.Cauhoidethis.Any())
+                return (false, "Đề thi chưa có câu hỏi.", null);
+
+            var danhSachCauHoi = deThi.Cauhoidethis
+                .OrderBy(x => x.ThuTu)
+                .ToList();
+
+            using var stream = new MemoryStream();
+
+            using (var document = WordprocessingDocument.Create(
+                stream,
+                WordprocessingDocumentType.Document,
+                true))
+            {
+                var mainPart = document.AddMainDocumentPart();
+
+                mainPart.Document = new WordDocument(new Body());
+
+                var body = mainPart.Document.Body!;
+
+                // Tiêu đề
+                ThemDoan(body,
+                    "TRƯỜNG: ................................................",
+                    true, 13, JustificationValues.Center);
+
+                ThemDoan(body,
+                    "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM",
+                    true, 16, JustificationValues.Center);
+
+                ThemDoan(body,
+                    deThi.TieuDe,
+                    true, 15, JustificationValues.Center);
+
+                ThemDoan(body,
+                    $"Môn học: {deThi.MonHoc.TenMon}",
+                    false, 13, JustificationValues.Center);
+
+                ThemDoan(body,
+                    $"Thời gian làm bài: {deThi.ThoiGianLam} phút    " +
+                    $"Tổng điểm: {deThi.TongDiem}",
+                    false, 13, JustificationValues.Center);
+
+                ThemDoan(body, "", false, 13);
+
+                // Nội dung đáp án từng câu
+                foreach (var item in danhSachCauHoi)
+                {
+                    var cauHoi = item.CauHoi;
+
+                    ThemDoan(body,
+                        $"Câu {item.ThuTu}. ({item.Diem} điểm)",
+                        true, 13);
+
+                    // Đáp án câu trắc nghiệm
+                    if (cauHoi.LoaiCauHoi == "MultipleChoice")
+                    {
+                        var danhSachDapAn = cauHoi.Dapans
+                            .OrderBy(x => x.Id)
+                            .ToList();
+
+                        bool coDapAnDung = false;
+
+                        for (int i = 0; i < danhSachDapAn.Count; i++)
+                        {
+                            var dapAn = danhSachDapAn[i];
+
+                            if (dapAn.LaDapAnDung)
+                            {
+                                char kyTu = (char)('A' + i);
+
+                                ThemDoan(body,
+                                    $"Đáp án đúng: {kyTu}. {dapAn.NoiDung}",
+                                    false, 13);
+
+                                coDapAnDung = true;
+                            }
+                        }
+
+                        if (!coDapAnDung)
+                        {
+                            ThemDoan(body,
+                                "Chưa thiết lập đáp án đúng.",
+                                false, 13);
+                        }
+                    }
+                    // Hướng dẫn chấm câu tự luận
+                    else if (cauHoi.LoaiCauHoi == "Essay")
+                    {
+                        var danhSachTieuChi = cauHoi.Dapans
+                            .OrderBy(x => x.Id)
+                            .ToList();
+
+                        if (danhSachTieuChi.Any())
+                        {
+                            ThemDoan(body,
+                                "Hướng dẫn chấm:",
+                                true, 13);
+
+                            for (int i = 0; i < danhSachTieuChi.Count; i++)
+                            {
+                                var tieuChi = danhSachTieuChi[i];
+
+                                ThemDoan(body,
+                                    $"Ý {i + 1}: {tieuChi.NoiDung} " +
+                                    $"({tieuChi.Diem} điểm)",
+                                    false, 13);
+                            }
+                        }
+                        else
+                        {
+                            ThemDoan(body,
+                                "Chưa thiết lập hướng dẫn chấm.",
+                                false, 13);
+                        }
+                    }
+
+                    ThemDoan(body, "", false, 13);
+                }
+
+                // Thiết lập trang A4
+                var sectionProperties = new SectionProperties(
+                    new WordPageSize
+                    {
+                        Width = 11906,
+                        Height = 16838
+                    },
+                    new PageMargin
+                    {
+                        Top = 1134,
+                        Bottom = 1134,
+                        Left = 1701,
+                        Right = 1134,
+                        Header = 567,
+                        Footer = 567,
+                        Gutter = 0
+                    });
+
+                body.Append(sectionProperties);
+
+                mainPart.Document.Save();
+            }
+
+            return (
+                true,
+                "Xuất đáp án Word thành công.",
+                stream.ToArray());
+        }
+
     }
 }

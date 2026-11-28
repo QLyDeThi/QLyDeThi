@@ -1,15 +1,14 @@
  using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+
 using QLyDeThi.BLL.Services;
 using QLyDeThi.BLL.Settings;
 using QLyDeThi.DAL.Data;
 using QLyDeThi.DAL.Repositories;
-
-
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,10 +23,10 @@ var connectionString = builder.Configuration
 
 // 3. Đăng ký DbContext
 builder.Services.AddDbContext<QuanLyCauHoiContext>(options =>
-    options.UseMySQL(connectionString!));
+    options.UseMySQL(connectionString!)
+);
 
-// 3. Đăng ký Repository
-// 4. Repository
+// 4. Đăng ký Repository
 builder.Services.AddScoped<KiemTraRepository>();
 builder.Services.AddScoped<NguoiDungRepository>();
 builder.Services.AddScoped<MonHocRepository>();
@@ -39,10 +38,8 @@ builder.Services.AddScoped<DapAnRepository>();
 builder.Services.AddScoped<MaTranDeRepository>();
 builder.Services.AddScoped<NhatKyGuiMailRepository>();
 builder.Services.AddScoped<XacMinhOtpRepository>();
-builder.Services.AddScoped<XacMinhOtpService>();
 
-// 4. Đăng ký Services
-// 5. Services
+// 5. Đăng ký Services
 builder.Services.AddScoped<KiemTraService>();
 builder.Services.AddScoped<NguoiDungService>();
 builder.Services.AddScoped<AuthService>();
@@ -54,12 +51,12 @@ builder.Services.AddScoped<DethiService>();
 builder.Services.AddScoped<DapAnService>();
 builder.Services.AddScoped<MaTranDeService>();
 builder.Services.AddScoped<DethiExportService>();
+builder.Services.AddScoped<XacMinhOtpService>();
 
 // 6. Đăng ký Email Service
 builder.Services.AddScoped<IEmailService, EmailService>();
 
-// 5. Xác thực: COOKIE (mặc định, cho giao diện web) + JWT (giữ lại)
-// 7. Cấu hình xác thực JWT
+// 7. Cấu hình xác thực Cookie và JWT
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 var jwtAudience = builder.Configuration["Jwt:Audience"];
@@ -79,6 +76,7 @@ builder.Services
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.CompletedTask;
         };
+
         options.Events.OnRedirectToAccessDenied = ctx =>
         {
             ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -96,15 +94,16 @@ builder.Services
             ValidIssuer = jwtIssuer,
             ValidAudience = jwtAudience,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey)),
+                Encoding.UTF8.GetBytes(jwtKey)
+            ),
             ClockSkew = TimeSpan.Zero
         };
     });
 
+// 8. Đăng ký Controller và Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// 7. Khởi tạo ứng dụng
 builder.Services.AddSwaggerGen(options =>
 {
     // Khai báo xác thực JWT Bearer
@@ -123,45 +122,50 @@ builder.Services.AddSwaggerGen(options =>
         new OpenApiSecurityRequirement
         {
             [new OpenApiSecuritySchemeReference("Bearer", document)] = []
-        });
+        }
+    );
 });
 
-
+// 9. Khởi tạo ứng dụng
 var app = builder.Build();
-// 8. Middleware
-// 8. Cấu hình Swagger
+
+// 10. Cấu hình Swagger
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// 9. Cấu hình Middleware
-// 8. Cấu hình Middleware
+// 11. Cấu hình Middleware cơ bản
 app.UseHttpsRedirection();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-
+// 12. Xác thực người dùng
 app.UseAuthentication();
 
-// Kiểm tra người dùng có bắt buộc đổi mật khẩu lần đầu không.
-app.Use(async (context, next) =>
+// 13. Kiểm tra người dùng có bắt buộc đổi mật khẩu lần đầu không
+app.Use(async (HttpContext context, RequestDelegate next) =>
 {
     if (context.User.Identity?.IsAuthenticated == true)
     {
-        string? path = context.Request.Path.Value;
+        // Chuẩn hóa đường dẫn API
+        string path = context.Request.Path.Value?.TrimEnd('/')
+            ?? string.Empty;
 
+        // Các API được phép truy cập khi bắt buộc đổi mật khẩu
         bool duocPhepTruyCap =
-            path == "/api/auth/change-password" ||
-            path == "/api/auth/logout" ||
-            path == "/api/auth/me" ||
-            path == "/api/auth/forgot-password" ||
-            path == "/api/auth/reset-password";
+            path.Equals("/api/auth/change-password", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/api/auth/logout", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/api/auth/me", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/api/auth/forgot-password", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/api/auth/reset-password", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/api/auth/login", StringComparison.OrdinalIgnoreCase);
 
         if (!duocPhepTruyCap)
         {
+            // Lấy ID người dùng từ Cookie hoặc JWT
             var idClaim = context.User.FindFirst(
                 System.Security.Claims.ClaimTypes.NameIdentifier
             )?.Value;
@@ -173,6 +177,7 @@ app.Use(async (context, next) =>
                 return;
             }
 
+            // Tạo scope để truy vấn Database
             using var scope = context.RequestServices.CreateScope();
 
             var repository = scope.ServiceProvider
@@ -180,6 +185,7 @@ app.Use(async (context, next) =>
 
             var nguoiDung = await repository.LayTheoIdAsync(nguoiDungId);
 
+            // Kiểm tra tài khoản tồn tại và đang hoạt động
             if (nguoiDung == null || nguoiDung.HoatDong != true)
             {
                 context.Response.StatusCode =
@@ -187,6 +193,7 @@ app.Use(async (context, next) =>
                 return;
             }
 
+            // Kiểm tra trạng thái bắt buộc đổi mật khẩu
             if (nguoiDung.BatDoiMatKhau == true)
             {
                 context.Response.StatusCode =
@@ -204,14 +211,14 @@ app.Use(async (context, next) =>
         }
     }
 
-    await next();
+    await next(context);
 });
 
+// 14. Phân quyền truy cập
 app.UseAuthorization();
-// 9. Ánh xạ API Controller
-// 10. Ánh xạ Controller
-// 9. Ánh xạ Controller
+
+// 15. Ánh xạ API Controller
 app.MapControllers();
 
-// 10. Chạy ứng dụng
+// 16. Khởi chạy ứng dụng
 app.Run();

@@ -99,6 +99,13 @@ namespace QLyDeThi.BLL.Services
             if (trungTen)
                 return (false, "Tên chương đã tồn tại trong môn học này.");
 
+            bool trungThuTu =
+                await _repository.KiemTraThuTuChuongAsync(
+                    dto.MonHocId, dto.ThuTu);
+
+            if (trungThuTu)
+                return (false, "Thứ tự chương đã tồn tại trong môn học này.");
+
             var chuong = new Chuong
             {
                 MonHocId = dto.MonHocId,
@@ -144,6 +151,15 @@ namespace QLyDeThi.BLL.Services
 
             if (trungTen)
                 return (false, "Tên chương đã tồn tại trong môn học này.");
+
+            bool trungThuTu =
+            await _repository.KiemTraThuTuChuongAsync(
+                chuong.MonHocId,
+                dto.ThuTu,
+                id);
+
+            if (trungThuTu)
+                return (false, "Thứ tự chương đã tồn tại trong môn học này.");
 
             chuong.TenChuong = dto.TenChuong.Trim();
             chuong.ThuTu = dto.ThuTu;
