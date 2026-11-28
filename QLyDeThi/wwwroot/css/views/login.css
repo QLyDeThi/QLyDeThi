@@ -1,0 +1,19 @@
+/* views/login.css - màn hình đăng nhập
+   (tách từ dashboard.css dòng 438-454, giữ nguyên thứ tự để không đổi giao diện) */
+/* ---- Trang đăng nhập ---- */
+.login { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; }
+.login-hero { padding: 48px 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.login-hero .logo { padding: 0 0 36px; }
+.login-hero h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.14; font-weight: 800; margin: 18px 0 14px; letter-spacing: -.02em; }
+.login-hero h1 mark { background: var(--mark); color: var(--mark-text); padding: 0 .2em; border-radius: 14px; display: inline-block; transform: rotate(-1deg); }
+.login-card { margin: 32px auto; width: min(470px, calc(100% - 32px)); padding: 30px; border-radius: 24px; border: 1px solid var(--border); background: color-mix(in srgb, var(--text) 9%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-lg); animation: fadeUp .5s var(--ease) both; }
+:root[data-theme="light"] .login-card { background: #fff; }
+.login-card h2 { font-size: 1.5rem; margin-bottom: 4px; }
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 20px; }
+.role-card { display: flex; flex-direction: column; gap: 3px; padding: 14px; text-align: left; border-radius: 16px; border: 1px solid var(--border); background: var(--field-bg); color: var(--text); transition: transform .15s var(--ease), border-color .15s, background .15s; }
+.role-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+.role-card.on { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 40%, transparent); }
+.role-ico { font-size: 1.5rem; } .role-card small { color: var(--muted); font-size: .76rem; line-height: 1.3; }
+.form-err { color: var(--danger); margin-bottom: 12px; font-weight: 600; }
+.wide { width: 100%; }
+

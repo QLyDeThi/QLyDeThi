@@ -1,0 +1,28 @@
+/* components/section.css - tiêu đề mục, nút chuyển tab, thẻ chào
+   (tách từ dashboard.css dòng 98-123, giữ nguyên thứ tự để không đổi giao diện) */
+/* ===== Welcome ===== */
+.welcome-card { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 34px; margin-bottom: 28px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, #3730a3, #4f46e5 50%, #06b6d4); position: relative; overflow: hidden; }
+.welcome-card::before, .welcome-card::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.1); }
+.welcome-card::before { width: 260px; height: 260px; right: -70px; top: -90px; }
+.welcome-card::after { width: 160px; height: 160px; right: 160px; bottom: -90px; }
+.welcome-text { position: relative; z-index: 1; }
+.welcome-label { font-size: .72rem; letter-spacing: .14em; opacity: .85; font-weight: 600; }
+.welcome-card h1 { font-size: 1.9rem; margin: 6px 0; }
+.welcome-card p { opacity: .92; max-width: 520px; }
+.welcome-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.btn-light, .btn-ghost-light { padding: 10px 18px; border-radius: 10px; font-weight: 600; border: 1px solid transparent; transition: transform .12s var(--ease), box-shadow .15s var(--ease), background .15s; }
+.btn-light { background: #fff; color: #3730a3; }
+.btn-light:hover { box-shadow: 0 6px 16px rgba(0,0,0,.2); transform: translateY(-2px); }
+.btn-ghost-light { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.35); }
+.btn-ghost-light:hover { background: rgba(255,255,255,.25); }
+.btn-light:active, .btn-ghost-light:active { transform: scale(.97); }
+.welcome-icon { font-size: 4rem; position: relative; z-index: 1; animation: float 3.2s ease-in-out infinite; }
+
+.section-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 0 0 16px; flex-wrap: wrap; }
+.section-heading h2 { font-size: 1.2rem; }
+.section-heading p { color: var(--muted); font-size: .9rem; }
+
+.seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 12px; background: var(--primary-soft); }
+.seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 9px; font-weight: 600; font-size: .85rem; color: var(--muted); transition: background .2s var(--ease), color .2s var(--ease); }
+.seg button.on { background: var(--card); color: var(--primary); box-shadow: var(--shadow); }
+

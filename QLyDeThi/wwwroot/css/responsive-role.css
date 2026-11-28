@@ -1,0 +1,7 @@
+/* responsive-role.css - responsive cho đăng nhập, vai trò và role-hint
+   (tách từ dashboard.css dòng 530-534, giữ nguyên thứ tự để không đổi giao diện) */
+@media (max-width: 960px) { .login { grid-template-columns: 1fr; } .login-hero { padding: 28px 22px 0; } .login-hero .logo { padding-bottom: 18px; } }
+@media (max-width: 800px) { .role-grid { grid-template-columns: 1fr 1fr; } .queue-act { width: 100%; } .queue-act button { flex: 1; } .cols { height: 170px; } }
+
+.role-hint { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
+.role-hint span { padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; background: var(--primary-soft); border: 1px solid var(--border); }

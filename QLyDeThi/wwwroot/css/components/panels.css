@@ -1,0 +1,57 @@
+/* components/panels.css - panel, biểu đồ cột/tròn, timeline, quy trình
+   (tách từ dashboard.css dòng 144-198, giữ nguyên thứ tự để không đổi giao diện) */
+/* ===== Panels ===== */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+.two-col.wide-left { grid-template-columns: 1.6fr 1fr; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.panel-head h3 { font-size: 1.02rem; }
+.panel-head p { color: var(--muted); font-size: .84rem; }
+.legend { display: flex; gap: 14px; font-size: .8rem; color: var(--muted); }
+.lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.lg.easy, .seg-bar .easy { background: #22c55e; } .lg.mid, .seg-bar .mid { background: #f59e0b; } .lg.hard, .seg-bar .hard { background: #ef4444; }
+
+.hbars { display: grid; gap: 16px; }
+.hbar { display: grid; grid-template-columns: 110px 1fr 44px; gap: 12px; align-items: center; font-size: .9rem; }
+.hbar .name { font-weight: 500; }
+.hbar .val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.seg-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--primary-soft); width: var(--w); transform-origin: left; animation: grow .8s var(--ease) both; animation-delay: calc(var(--i) * 90ms + .2s); }
+.seg-bar span { transition: filter .15s; } .seg-bar span:hover { filter: brightness(1.15); }
+.bar-track { width: 100%; }
+
+.donut-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; justify-content: center; }
+.donut { position: relative; width: 150px; height: 150px; }
+.donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.donut circle { fill: none; stroke-width: 16; }
+.donut .bg { stroke: var(--primary-soft); }
+.donut .arc { stroke-linecap: butt; transition: stroke-width .15s; animation: dash 1s var(--ease) both; }
+.donut .arc:hover { stroke-width: 19; }
+.donut-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut-center b { font-size: 1.7rem; line-height: 1; }
+.donut-center small { color: var(--muted); font-size: .75rem; }
+.donut-legend { display: grid; gap: 10px; font-size: .88rem; }
+.donut-legend li { display: flex; align-items: center; gap: 8px; }
+.donut-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.donut-legend b { margin-left: auto; padding-left: 14px; }
+
+/* Timeline */
+.timeline { display: grid; gap: 4px; }
+.tl-item { display: flex; gap: 14px; padding: 10px 8px; border-radius: 12px; transition: background .15s; animation: fadeUp .4s var(--ease) both; animation-delay: calc(var(--i) * 70ms + .2s); }
+.tl-item:hover { background: var(--primary-soft); }
+.tl-ico { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: .95rem; }
+.tl-ico.ok { background: var(--success-soft); color: var(--success); } .tl-ico.warn { background: var(--warning-soft); color: var(--warning); }
+.tl-ico.bad { background: var(--danger-soft); color: var(--danger); } .tl-ico.info { background: var(--info-soft); color: var(--info); } .tl-ico.pri { background: var(--primary-soft); color: var(--primary); }
+.tl-item p { font-size: .92rem; } .tl-item small { color: var(--muted); font-size: .78rem; }
+
+/* Workflow */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 20px; }
+.step { position: relative; text-align: center; padding: 14px 6px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); transition: transform .2s var(--ease), border-color .2s; animation: fadeUp .4s var(--ease) both; animation-delay: calc(var(--i) * 90ms + .2s); }
+.step:hover { transform: translateY(-3px); border-color: var(--c); }
+.step b { display: block; font-size: 1.4rem; color: var(--c); }
+.step small { color: var(--muted); font-size: .76rem; }
+.step:not(:last-child)::after { content: "›"; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.1rem; z-index: 1; }
+.todo h4 { font-size: .9rem; margin-bottom: 8px; }
+.check { display: flex; align-items: center; gap: 10px; padding: 7px 0; cursor: pointer; font-size: .92rem; }
+.check input { width: 18px; height: 18px; accent-color: var(--primary); }
+.check input:checked + span { text-decoration: line-through; color: var(--muted); }
+
