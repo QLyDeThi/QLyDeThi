@@ -18,7 +18,6 @@ namespace QLyDeThi.BLL.Services
             _cauHoiRepository = cauHoiRepository;
         }
 
-        // Kiểm tra dữ liệu theo loại câu hỏi
         private string? KiemTraDuLieuTheoLoaiCauHoi(
             string loaiCauHoi,
             decimal diem,
@@ -46,7 +45,6 @@ namespace QLyDeThi.BLL.Services
             return "Loại câu hỏi không hợp lệ.";
         }
 
-        // Lấy danh sách đáp án của câu hỏi
         public async Task<List<DapAnDTO>> LayTheoCauHoiIdAsync(
             int cauHoiId)
         {
@@ -63,7 +61,6 @@ namespace QLyDeThi.BLL.Services
             }).ToList();
         }
 
-        // Lấy đáp án theo ID
         public async Task<DapAnDTO?> LayTheoIdAsync(int id)
         {
             var dapAn = await _repository.LayTheoIdAsync(id);
@@ -88,7 +85,14 @@ namespace QLyDeThi.BLL.Services
         {
             if (string.IsNullOrWhiteSpace(dto.NoiDung))
                 return (false, "Nội dung đáp án không được để trống.");
-
+            
+            if (await _repository.KiemTraNoiDungTrungAsync(
+                 dto.CauHoiId, dto.NoiDung))
+            {
+                return (false,
+                    "Nội dung đáp án đã tồn tại trong câu hỏi này.");
+            }
+            
             var cauHoi =
                 await _cauHoiRepository.LayTheoIdAsync(dto.CauHoiId);
 
@@ -113,6 +117,27 @@ namespace QLyDeThi.BLL.Services
 
             if (loi != null)
                 return (false, loi);
+
+            // Kiểm tra giới hạn đáp án trắc nghiệm
+            if (cauHoi.LoaiCauHoi == "MultipleChoice")
+            {
+                var soLuong =
+                    await _repository.DemSoLuongDapAnAsync(dto.CauHoiId);
+
+                if (soLuong >= 4)
+                {
+                    return (false,
+                        "Câu hỏi trắc nghiệm chỉ được có tối đa 4 đáp án.");
+                }
+
+                // Chỉ được có một đáp án đúng
+                if (dto.LaDapAnDung &&
+                    await _repository.KiemTraCoDapAnDungAsync(dto.CauHoiId))
+                {
+                    return (false,
+                        "Câu hỏi trắc nghiệm chỉ được có một đáp án đúng.");
+                }
+            }
 
             var dapAn = new Dapan
             {
@@ -143,6 +168,16 @@ namespace QLyDeThi.BLL.Services
 
             var cauHoi =
                 await _cauHoiRepository.LayTheoIdAsync(dapAn.CauHoiId);
+           
+            // Kiểm tra nội dung đáp án bị trùng
+            if (await _repository.KiemTraNoiDungTrungAsync(
+                dapAn.CauHoiId,
+                dto.NoiDung,
+                id))
+            {
+                return (false,
+                    "Nội dung đáp án đã tồn tại trong câu hỏi này.");
+            }
 
             if (cauHoi == null)
                 return (false, "Câu hỏi không tồn tại.");
@@ -165,6 +200,16 @@ namespace QLyDeThi.BLL.Services
 
             if (loi != null)
                 return (false, loi);
+
+            // Không cho phép có hai đáp án đúng
+            if (cauHoi.LoaiCauHoi == "MultipleChoice" &&
+                dto.LaDapAnDung &&
+                await _repository.KiemTraCoDapAnDungAsync(
+                    dapAn.CauHoiId, id))
+            {
+                return (false,
+                    "Câu hỏi trắc nghiệm chỉ được có một đáp án đúng.");
+            }
 
             dapAn.NoiDung = dto.NoiDung.Trim();
             dapAn.LaDapAnDung = dto.LaDapAnDung;
@@ -206,5 +251,8 @@ namespace QLyDeThi.BLL.Services
 
             return (true, "Xóa đáp án thành công.");
         }
+
+
+
     }
 }

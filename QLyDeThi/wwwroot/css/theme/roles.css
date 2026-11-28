@@ -1,0 +1,28 @@
+/* theme/roles.css - màu riêng cho từng vai trò (data-role)
+   (tách từ dashboard.css dòng 412-437, giữ nguyên thứ tự để không đổi giao diện) */
+/* =====================================================================
+   GIAO DIỆN THEO 4 VAI TRÒ (màu nền, màu nhấn riêng cho từng vai trò)
+   ===================================================================== */
+[hidden] { display: none !important; }
+:root { --bg1: #6a1fd6; --bg2: #4b12a8; --bg3: #34107f; --glow: #8b3cf0; --mark: #fbbf24; --mark-text: #1b1035; }
+:root[data-role="admin"]    { --primary: #ffb938; --primary-dark: #ffa31a; --btn-grad: linear-gradient(135deg, #ff9a3c, #ff6a00); --mark: #fbbf24; }
+:root[data-role="teacher"]  { --primary: #67e8f9; --primary-dark: #22d3ee; --btn-grad: linear-gradient(135deg, #22d3ee, #3b82f6); --mark: #67e8f9;
+                              --bg1: #3346e0; --bg2: #2a2fb0; --bg3: #1a1c70; --glow: #5b6cff; }
+:root[data-role="approver"] { --primary: #fdba74; --primary-dark: #fb923c; --btn-grad: linear-gradient(135deg, #fb923c, #ef4444); --mark: #fdba74;
+                              --bg1: #a21caf; --bg2: #7a1796; --bg3: #4a1170; --glow: #d946ef; }
+:root[data-role="examiner"] { --primary: #86efac; --primary-dark: #4ade80; --btn-grad: linear-gradient(135deg, #34d399, #0ea5e9); --mark: #86efac;
+                              --bg1: #0e7490; --bg2: #155e75; --bg3: #17365e; --glow: #14b8a6; }
+:root[data-theme="light"][data-role] { --primary: #4f46e5; --primary-dark: #4338ca; --btn-grad: linear-gradient(135deg, #6366f1, #4f46e5); --mark: #fde68a; }
+
+:root:not([data-theme="light"]) body {
+  background: radial-gradient(1100px 650px at 85% -10%, var(--glow) 0%, transparent 62%),
+              radial-gradient(900px 600px at 0% 105%, var(--bg2) 0%, transparent 60%),
+              linear-gradient(160deg, var(--bg1), var(--bg2) 58%, var(--bg3));
+  background-attachment: fixed;
+}
+body, .login { transition: background .5s var(--ease); }
+.hero h1 mark { background: var(--mark); color: var(--mark-text); }
+.hero-chip { color: var(--bg3); }
+:root[data-theme="light"] .hero-chip { background: var(--primary-soft); color: var(--primary); box-shadow: none; }
+.planet { background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--glow) 35%, white), var(--glow) 40%, var(--bg2) 74%, var(--bg3)); box-shadow: 0 0 90px color-mix(in srgb, var(--glow) 70%, transparent), inset -18px -22px 40px rgba(10,0,50,.5); }
+

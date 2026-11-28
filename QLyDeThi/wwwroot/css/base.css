@@ -1,0 +1,34 @@
+/* base.css - biến màu (theme), reset, font
+   (tách từ dashboard.css dòng 1-32, giữ nguyên thứ tự để không đổi giao diện) */
+/* dashboard.css - giao diện dashboard ExamManager (sáng/tối + hoạt ảnh) */
+/* Mặc định: giao diện tím vũ trụ. Thêm data-theme="light" để chuyển sang nền sáng. */
+/* ===== Giao diện: mặc định "vũ trụ tím", thêm data-theme="light" để dùng nền sáng ===== */
+:root {
+  --primary: #ffb938; --primary-dark: #ffa31a; --primary-soft: rgba(255,255,255,.1); --accent: #ff7a59;
+  --bg: #1d0a4d; --card: rgba(255,255,255,.075); --border: rgba(255,255,255,.14); --text: #ffffff; --muted: rgba(255,255,255,.72);
+  --success: #4ade80; --success-soft: rgba(74,222,128,.16); --warning: #fbbf24; --warning-soft: rgba(251,191,36,.16);
+  --danger: #fb7185; --danger-soft: rgba(251,113,133,.16); --info: #38bdf8; --info-soft: rgba(56,189,248,.16);
+  --solid: #2b1170; --field-bg: rgba(255,255,255,.1); --th-bg: rgba(0,0,0,.18);
+  --nav-bg: rgba(20,5,58,.62); --top-bg: rgba(34,10,90,.55); --on-bg: #ffffff; --on-text: #5b1fd1;
+  --btn-grad: linear-gradient(135deg, #ff9a3c, #ff6a00);
+  --radius: 18px; --shadow: 0 8px 28px rgba(12,0,40,.35); --shadow-lg: 0 18px 40px rgba(8,0,32,.55);
+  --ease: cubic-bezier(.4, 0, .2, 1);
+}
+:root[data-theme="light"] {
+  --primary: #4f46e5; --primary-dark: #4338ca; --primary-soft: #eef2ff; --accent: #06b6d4;
+  --bg: #f6f8fc; --card: #ffffff; --border: #e5e9f2; --text: #0f172a; --muted: #64748b;
+  --success: #16a34a; --success-soft: #dcfce7; --warning: #d97706; --warning-soft: #fef3c7;
+  --danger: #dc2626; --danger-soft: #fee2e2; --info: #0284c7; --info-soft: #e0f2fe;
+  --solid: #ffffff; --field-bg: #f6f8fc; --th-bg: #f6f8fc; --nav-bg: #ffffff; --top-bg: rgba(255,255,255,.88);
+  --on-bg: #ffffff; --on-text: #4f46e5; --btn-grad: linear-gradient(135deg, #6366f1, #4f46e5);
+  --shadow: 0 1px 2px rgba(15,23,42,.05), 0 2px 6px rgba(15,23,42,.05); --shadow-lg: 0 14px 30px rgba(15,23,42,.14);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); background-attachment: fixed; color: var(--text); font: 15px/1.55 "Be Vietnam Pro", "Inter", system-ui, "Segoe UI", Roboto, Arial, sans-serif; transition: background .3s var(--ease), color .3s var(--ease); }
+h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { text-decoration: none; color: inherit; }
+button { font: inherit; cursor: pointer; color: inherit; }
+.muted { color: var(--muted); font-size: .85rem; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); outline-offset: 2px; }
+

@@ -1,0 +1,24 @@
+/* views/auth.css - phần bổ sung cho 3 màn hình xác thực (đăng nhập, quên mật khẩu, đổi mật khẩu lần đầu).
+   Giao diện thẻ đăng nhập gốc nằm trong views/login.css, file này chỉ thêm các thành phần mới. */
+
+/* Màn hình xác thực đổi nội dung bên phải mà không đổi lưới của .login */
+.auth-slot { display: contents; }
+
+/* Ô mật khẩu có nút Hiện/Ẩn */
+.pw-wrap { position: relative; }
+.pw-wrap input:not([type=checkbox]) { padding-right: 76px !important; }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: .8rem; padding: 6px 10px; border-radius: 8px; }
+.pw-toggle:hover { color: var(--text); background: var(--primary-soft); }
+.pw-rule { color: var(--muted); font-size: .8rem; margin-top: 4px; }
+
+/* Thông báo thành công (ví dụ vừa đặt lại mật khẩu) */
+.form-ok { color: var(--success); margin-bottom: 12px; font-weight: 600; }
+
+/* Hàng liên kết dưới nút gửi */
+.auth-links { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+
+/* Khối hiện email / tên người dùng đang thao tác */
+.auth-who { padding: 10px 14px; border-radius: 12px; background: var(--primary-soft); margin: 14px 0; font-size: .9rem; overflow-wrap: anywhere; }
+
+/* Ô nhập mã OTP: số lớn, giãn chữ */
+.otp-input { text-align: center; letter-spacing: .5em; font-size: 1.3rem; font-weight: 700; }

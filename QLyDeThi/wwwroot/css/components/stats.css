@@ -1,0 +1,22 @@
+/* components/stats.css - thẻ thống kê và biểu đồ nhỏ
+   (tách từ dashboard.css dòng 124-143, giữ nguyên thứ tự để không đổi giao diện) */
+/* ===== Stats ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.stat-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.stat-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; }
+.stat-icon.purple { background: var(--primary-soft); color: var(--primary); }
+.stat-icon.blue { background: var(--info-soft); color: var(--info); }
+.stat-icon.orange { background: var(--warning-soft); color: var(--warning); }
+.stat-icon.green { background: var(--success-soft); color: var(--success); }
+.trend { font-size: .78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.trend.up { background: var(--success-soft); color: var(--success); }
+.trend.down { background: var(--danger-soft); color: var(--danger); }
+.stat-label { color: var(--muted); font-size: .88rem; font-weight: 500; margin-top: 14px; }
+.stat-number { font-size: 2.1rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-note { color: var(--muted); font-size: .82rem; }
+.spark { display: block; width: 100%; height: 38px; margin-top: 10px; overflow: visible; }
+.spark path.line { fill: none; stroke: var(--c); stroke-width: 2.4; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.2s .3s var(--ease) forwards; }
+.spark path.area { fill: var(--c); fill-opacity: .14; animation: fadeIn 1s .8s both; }
+
