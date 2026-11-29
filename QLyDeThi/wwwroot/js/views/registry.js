@@ -11,9 +11,22 @@ const VIEWS = {
   'admin/users':    () => import('./admin/users.js'),
   'admin/subjects': () => import('./admin/subjects.js'),
   'admin/assign':   () => import('./admin/assign.js'),
-  'teacher/home':  () => import('./teacher/home.js'),
+  'teacher/home':      () => import('./teacher/home.js'),
+  'teacher/chapters':  () => import('./teacher/chapters.js'),
+  'teacher/questions': () => import('./teacher/questions.js'),
+  'teacher/create':    () => import('./teacher/create.js'),
+  'teacher/myexams':   () => import('./teacher/myexams.js'),
+  'teacher/stats':     () => import('./teacher/stats.js'),
   'approver/home': () => import('./approver/home.js'),
-  'examiner/home': () => import('./examiner/home.js')
+  'approver/pending': () => import('./approver/pending.js'),
+  'approver/history': () => import('./approver/history.js'),
+  'approver/stats':   () => import('./approver/stats.js'),
+  'approver/mysubjects': () => import('./shared/my-subjects.js'),
+  'teacher/mysubjects':  () => import('./shared/my-subjects.js'),
+  'examiner/home': () => import('./examiner/home.js'),
+  'examiner/approved': () => import('./examiner/approved.js'),
+  'examiner/exports': () => import('./examiner/exports.js'),
+  'examiner/stats': () => import('./examiner/stats.js')
 };
 
 export async function loadView(role, page) {

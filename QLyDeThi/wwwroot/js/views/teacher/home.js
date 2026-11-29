@@ -17,6 +17,7 @@ import { table } from '../../components/table.js';
 import { statusBadge } from '../../components/badge.js';
 import { rejectedItem } from '../../components/exam-items.js';
 import { meterCard } from '../../components/side-card.js';
+import { subjectList } from '../../components/subject-list.js';
 
 let D = null;
 
@@ -79,7 +80,11 @@ export function render() {
   const rows = recent.map(e => [`<span class="code">#${e.id}</span>`, esc(e.tieuDe), esc(subjectName(e.monHocId)), CREATE_MODE[e.cachTao] || esc(e.cachTao),
     `${e.thoiGianLam} phút · ${fmtNum(e.tongDiem)} điểm`, statusBadge(e.trangThai), fmtDate(e.ngayTao)]);
 
-  return top + stats + alert
+  const mySubjects = panel('Môn tôi phụ trách', `${mine.length} môn được phân công`,
+    subjectList(mine, id => [[questions.filter(q => q.monHocId === id).length, 'câu hỏi'], [exams.filter(e => e.monHocId === id).length, 'đề']]),
+    '<button class="link" data-go="chapters">Quản lý chương</button>');
+
+  return top + stats + mySubjects + alert
     + `<div class="two-col wide-left">${panel('Câu hỏi theo môn', 'Chia theo độ khó', byDifficulty, legend(diffSegs))}
        ${panel('Đề thi theo trạng thái', `${exams.length} đề`, byStatus)}</div>`
     + section('Đề gần đây', 'Các đề bạn tạo gần nhất', '<button class="primary-btn" data-go="create">+ Tạo đề thi</button>')

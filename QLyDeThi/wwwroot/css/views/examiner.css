@@ -1,0 +1,3 @@
+/* css/views/examiner.css - các màn hình của Bộ khảo thí: danh sách đề đã duyệt và nút xuất file */
+.export-btns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.export-btns button { white-space: nowrap; }

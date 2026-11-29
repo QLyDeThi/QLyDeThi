@@ -13,6 +13,7 @@ import { panel, empty } from '../../components/panel.js';
 import { stackedBars, legend } from '../../components/charts.js';
 import { queueItem } from '../../components/exam-items.js';
 import { meterCard } from '../../components/side-card.js';
+import { subjectList } from '../../components/subject-list.js';
 
 const SEGS = ['Pending', 'Approved', 'Rejected'].map(key => ({ key, label: STATUS[key].label, color: STATUS[key].color }));
 
@@ -67,7 +68,10 @@ export function render() {
     values: Object.fromEntries(SEGS.map(s => [s.key, exams.filter(e => e.monHocId === id && e.trangThai === s.key).length]))
   }));
 
-  return top + stats
+  const mySubjects = panel('Môn tôi phụ trách', `${mine.length} môn được phân công`,
+    subjectList(mine, id => [[exams.filter(e => e.monHocId === id && e.trangThai === 'Pending').length, 'đề chờ duyệt'], [exams.filter(e => e.monHocId === id).length, 'đề']]));
+
+  return top + stats + mySubjects
     + `<div class="two-col wide-left">${panel('Hàng đợi duyệt', `${pending.length} đề đang chờ`, queue, '<button class="link" data-go="pending">Xem tất cả</button>')}
        ${panel('Đề theo môn', 'Chia theo trạng thái', rows.length ? stackedBars(rows, SEGS) : empty('Chưa có đề nào được gửi duyệt'), legend(SEGS))}</div>`;
 }

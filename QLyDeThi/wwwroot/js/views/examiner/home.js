@@ -1,7 +1,7 @@
 /* views/examiner/home.js - TỔNG QUAN của Bộ khảo thí.
    API dùng: GET /api/Dethi (tất cả đề), GET /api/MonHoc (tên môn)
    Chỉ đề Approved mới xuất được. Đề nháp là việc riêng của giáo viên nên trang này bỏ qua đề Draft.
-   Máy chủ chưa lưu lịch sử xuất file nên trang này không có mục đó. */
+   Lịch sử xuất file ở màn exports.js. */
 import { S } from '../../core/state.js';
 import { newestFirst } from '../../core/format.js';
 import { STATUS } from '../../config/enums.js';
