@@ -1,14 +1,15 @@
 /* views/examiner/exports.js - LỊCH SỬ XUẤT FILE: ai xuất đề nào, loại file gì, lúc nào.
    API: GET /api/LichSuXuat (LichSuXuatController.cs, 500 lần gần nhất), GET /api/MonHoc
    Mặc định hiện mọi lần xuất của Bộ khảo thí; tick "Chỉ của tôi" để lọc theo người xuất. */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { S } from '../../core/state.js';
 import { examsApi } from '../../api/exams.js';
 import { subjectsApi } from '../../api/subjects.js';
 import { section, empty } from '../../components/panel.js';
 import { table } from '../../components/table.js';
 
-const TYPES = { 'word': '📝 Đề Word', 'dap-an-word': '🔑 Đáp án Word', 'pdf': '📄 Đề PDF', 'dap-an-pdf': '🔑 Đáp án PDF' };
+const TYPES = { 'word': 'Đề Word', 'dap-an-word': 'Đáp án Word', 'pdf': 'Đề PDF', 'dap-an-pdf': 'Đáp án PDF' };
+const TYPE_ICO = { 'word': 'file-doc', 'dap-an-word': 'key', 'pdf': 'file-pdf', 'dap-an-pdf': 'key' };
 let rows = [], nameOf = {};
 const f = { type: '', subject: '', q: '', own: false };
 const subjectName = id => nameOf[id] || 'Môn #' + id;
@@ -46,6 +47,6 @@ function tableHtml() {
   if (!list.length) return `<div class="table-card">${empty(rows.length ? 'Không có lần xuất nào khớp bộ lọc' : 'Chưa có lần xuất nào. Hãy xuất một đề ở mục Đề đã duyệt.')}</div>`;
   return table(['Thời gian', 'Đề thi', 'Môn học', 'Loại file', 'Tên file', 'Người xuất'], list.map(r => [
     fmtTime(r.thoiGian), `<span class="code">#${r.deThiId}</span> ${esc(r.tieuDe)}`, esc(subjectName(r.monHocId)),
-    TYPES[r.loaiFile] || esc(r.loaiFile), esc(r.tenFile), esc(r.tenNguoiXuat)
+    TYPES[r.loaiFile] ? `${ph(TYPE_ICO[r.loaiFile])} ${TYPES[r.loaiFile]}` : esc(r.loaiFile), esc(r.tenFile), esc(r.tenNguoiXuat)
   ]));
 }

@@ -1,8 +1,8 @@
 /* css/views/admin.css - các màn hình quản trị: thanh lọc, danh sách chọn môn khi phân công */
 .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-.toolbar input[type=search], .toolbar select { height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--field-bg); color: var(--text); font: inherit; }
+.toolbar input[type=search], .toolbar select { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--field-bg); color: var(--text); font: inherit; font-size: .9rem; }
 .toolbar input[type=search] { flex: 1; min-width: 220px; }
-.toolbar select option { color: #111; }
+.toolbar select option { background: var(--solid); color: var(--text); }
 
 /* Danh sách tick chọn môn: bản gốc .check gạch ngang khi tick (kiểu việc cần làm), ở đây tick nghĩa là "được phân công" nên không gạch */
 .checks .check input:checked + span { text-decoration: none; color: var(--text); font-weight: 700; }

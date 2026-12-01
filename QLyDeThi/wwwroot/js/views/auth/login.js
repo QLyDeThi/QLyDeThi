@@ -4,6 +4,7 @@
 import { $, esc } from '../../core/dom.js';
 import { authApi } from '../../api/auth.js';
 import { enter } from '../../core/session.js';
+import { toast } from '../../core/toast.js';
 import { passwordField, bindPasswordToggles } from '../../components/password-field.js';
 import { showAuthScreen } from './auth-shell.js';
 
@@ -15,7 +16,6 @@ export function render({ message, kind } = {}) {
   <form id="loginForm" class="login-card">
     <h2>Đăng nhập</h2>
     <p class="muted">Dùng tài khoản được cấp trong hệ thống. Giao diện sẽ tự mở theo vai trò của bạn.</p>
-    <div class="role-hint"><span>🛡️ Quản trị viên</span><span>✏️ Giáo viên</span><span>✅ Trưởng bộ môn</span><span>🖨️ Bộ khảo thí</span></div>
     <div class="field"><label for="l-user">Tên đăng nhập</label><input id="l-user" autocomplete="username" required></div>
     ${passwordField({ id: 'l-pass', label: 'Mật khẩu', autocomplete: 'current-password' })}
     ${note}
@@ -48,8 +48,15 @@ export function bind(slot) {
       const res = await authApi.login(user.value.trim(), pass.value);
       err.hidden = true;
       await enter(res.nguoiDung);
+      if (res.nguoiDung?.batDoiMatKhau === true) {
+        toast('Vui lòng đổi mật khẩu lần đầu trước khi sử dụng', 'info');
+      } else {
+        const who = res.nguoiDung?.hoTen || res.nguoiDung?.tenDangNhap || '';
+        toast(who ? `Đăng nhập thành công! Xin chào ${who}` : 'Đăng nhập thành công!');
+      }
     } catch (ex) {
       fail(ex.message);
+      toast(ex.message || 'Đăng nhập thất bại', 'error');
     } finally {
       btn.disabled = false;
       btn.textContent = 'Đăng nhập';

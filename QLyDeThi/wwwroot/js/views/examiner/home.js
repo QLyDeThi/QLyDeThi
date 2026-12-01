@@ -3,6 +3,7 @@
    Chỉ đề Approved mới xuất được. Đề nháp là việc riêng của giáo viên nên trang này bỏ qua đề Draft.
    Lịch sử xuất file ở màn exports.js. */
 import { S } from '../../core/state.js';
+import { ph } from '../../core/dom.js';
 import { newestFirst } from '../../core/format.js';
 import { STATUS } from '../../config/enums.js';
 import { examsApi } from '../../api/exams.js';
@@ -27,7 +28,7 @@ export async function load() {
   D = { exams, subjectName, inStatus, ready };
 
   S.badges = {};
-  S.notifications = ready.slice(0, 3).map(e => ({ ico: '✓', c: 'ok', title: `Đề "${e.tieuDe}" sẵn sàng xuất`, sub: subjectName(e.monHocId) }));
+  S.notifications = ready.slice(0, 3).map(e => ({ ico: ph('check'), c: 'ok', title: `Đề "${e.tieuDe}" sẵn sàng xuất`, sub: subjectName(e.monHocId) }));
   S.sideCard = '';
 }
 
@@ -38,19 +39,19 @@ export function render() {
   const latest = ready[0];
 
   const top = hero({
-    chip: '🖨️ Bộ khảo thí', mark: 'Xuất đề', h1: ' Word, PDF cho kỳ thi',
+    chip: `${ph('printer')} Bộ khảo thí`, mark: 'Xuất đề', h1: ' Word, PDF cho kỳ thi',
     sub: ready.length ? `Có <b>${ready.length} đề</b> đã duyệt, sẵn sàng để xuất.` : 'Chưa có đề nào được duyệt để xuất.',
-    actions: [{ label: '⬇ Xuất đề ngay', go: 'approved' }],
+    actions: [{ label: `${ph('download-simple')} Xuất đề ngay`, go: 'approved' }],
     stats: [[ready.length, 'đề sẵn sàng'], [subjectsReady, 'môn có đề'], [pending, 'chờ duyệt']],
-    cap: '🖨️', tags: ['Word (.docx)', 'PDF A4', 'Đáp án'],
-    sheet: latest ? ['📄 ' + latest.tieuDe, `Đã duyệt · ${subjectName(latest.monHocId)}`] : ['📄 Chưa có đề', 'Chờ trưởng bộ môn duyệt']
+    cap: ph('printer'), tags: ['Word (.docx)', 'PDF A4', 'Đáp án'],
+    sheetIcon: 'file-text', sheet: latest ? [latest.tieuDe, `Đã duyệt · ${subjectName(latest.monHocId)}`] : ['Chưa có đề', 'Chờ trưởng bộ môn duyệt']
   });
 
   const stats = statsRow([
-    { ico: '✅', c: 'green', label: 'Đề sẵn sàng xuất', n: ready.length, note: 'Đã được duyệt' },
-    { ico: '📚', c: 'orange', label: 'Môn có đề đã duyệt', n: subjectsReady, note: 'Môn có thể xuất đề' },
-    { ico: '⏳', c: 'blue', label: 'Đang chờ duyệt', n: pending, note: 'Chưa xuất được' },
-    { ico: '✕', c: 'purple', label: 'Bị từ chối', n: rejected, note: 'Giáo viên đang sửa' }
+    { ico: ph('check-circle'), c: 'green', label: 'Đề sẵn sàng xuất', n: ready.length, note: 'Đã được duyệt' },
+    { ico: ph('books'), c: 'orange', label: 'Môn có đề đã duyệt', n: subjectsReady, note: 'Môn có thể xuất đề' },
+    { ico: ph('hourglass-medium'), c: 'blue', label: 'Đang chờ duyệt', n: pending, note: 'Chưa xuất được' },
+    { ico: ph('x'), c: 'purple', label: 'Bị từ chối', n: rejected, note: 'Giáo viên đang sửa' }
   ]);
 
   const list = ready.length

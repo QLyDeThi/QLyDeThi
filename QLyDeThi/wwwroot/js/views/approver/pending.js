@@ -1,7 +1,7 @@
 /* views/approver/pending.js - ĐỀ CHỜ DUYỆT của Trưởng bộ môn.
    API: GET /api/Dethi/cho-duyet (chỉ đề Pending thuộc môn mình phụ trách), GET /api/MonHoc
    Đề cũ nhất đứng trên cùng. Bấm "Xem xét" để đọc đề rồi duyệt hoặc từ chối (exam-review.js). */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { fmtDate, fmtNum } from '../../core/format.js';
 import { CREATE_MODE } from '../../config/enums.js';
 import { render as rerender } from '../../core/router.js';
@@ -42,7 +42,7 @@ export function bind(root) {
 }
 
 function tableHtml() {
-  if (!exams.length) return `<div class="table-card">${empty('🎉 Không còn đề nào chờ duyệt')}</div>`;
+  if (!exams.length) return `<div class="table-card">${empty('Không còn đề nào chờ duyệt', 'sparkle')}</div>`;
   const k = f.q.trim().toLowerCase();
   const list = exams.filter(e => (!f.subject || e.monHocId === +f.subject) && (!k || e.tieuDe.toLowerCase().includes(k)));
   if (!list.length) return `<div class="table-card">${empty('Không có đề nào khớp bộ lọc')}</div>`;

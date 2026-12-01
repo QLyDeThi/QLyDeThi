@@ -4,7 +4,7 @@ import { S } from './state.js';
 export function greet() {
   const h = new Date().getHours();
   const part = h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
-  return part + ', ' + S.user.fullName + ' 👋';
+  return part + ', ' + S.user.fullName;
 }
 
 /* "2026-11-26T09:30:00" -> "26/11/2026" */

@@ -1,7 +1,7 @@
 /* views/teacher/question-form.js - hộp thoại XEM và THÊM / SỬA câu hỏi (dùng bởi questions.js).
    Trắc nghiệm: nhiều phương án, tick các phương án đúng (máy chủ yêu cầu điểm phương án = 0).
    Tự luận: đáp án mẫu (văn bản) và các "ý chấm điểm" (mỗi ý có điểm > 0). Các ý chấm điểm không bắt buộc. */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { S } from '../../core/state.js';
 import { fmtNum } from '../../core/format.js';
 import { toast } from '../../core/toast.js';
@@ -23,7 +23,7 @@ export async function openQuestionView(q) {
   catch (ex) { if (!handleAuthError(ex)) toast(ex.message, 'error'); return; }
 
   const body = q.loaiCauHoi === 'MultipleChoice'
-    ? answers.map(a => `<div class="opt ${a.laDapAnDung ? 'right' : ''}">${a.laDapAnDung ? '✓ ' : ''}${esc(a.noiDung)}</div>`).join('') || '<p class="muted">Câu hỏi chưa có phương án nào.</p>'
+    ? answers.map(a => `<div class="opt ${a.laDapAnDung ? 'right' : ''}">${a.laDapAnDung ? ph('check') + ' ' : ''}${esc(a.noiDung)}</div>`).join('') || '<p class="muted">Câu hỏi chưa có phương án nào.</p>'
     : (q.dapAnMau ? `<p><b>Đáp án mẫu:</b></p><div class="opt">${esc(q.dapAnMau)}</div>` : '')
       + (answers.length ? '<p><b>Các ý chấm điểm:</b></p>' + answers.map(a => `<div class="opt">${esc(a.noiDung)} <b>(${fmtNum(a.diem)} điểm)</b></div>`).join('') : '')
       || '<p class="muted">Chưa có đáp án mẫu.</p>';
@@ -87,12 +87,12 @@ export async function openQuestionForm({ q = null, mine, chapters, subjectId, on
       $('#f-rows', ov).innerHTML = `<label class="lbl">Các phương án (tick phương án đúng)</label>` + rows.map((r, i) => `<div class="ans-row" data-i="${i}">
         <input data-k="noiDung" value="${esc(r.noiDung)}" placeholder="Phương án ${i + 1}">
         <label class="ok-tick"><input type="checkbox" data-k="laDapAnDung" ${r.laDapAnDung ? 'checked' : ''}>Đúng</label>
-        <button data-del="${i}" title="Xóa">✕</button></div>`).join('') + '<button class="btn-ghost sm" id="f-add">+ Thêm phương án</button>';
+        <button data-del="${i}" title="Xóa">${ph('x')}</button></div>`).join('') + `<button class="btn-ghost sm" id="f-add">${ph('plus')} Thêm phương án</button>`;
     } else {
       $('#f-rows', ov).innerHTML = `<label class="lbl">Các ý chấm điểm (không bắt buộc)</label>` + rows.map((r, i) => `<div class="ans-row" data-i="${i}">
         <input data-k="noiDung" value="${esc(r.noiDung)}" placeholder="Ý ${i + 1}">
         <input data-k="diem" type="number" min="0" step="0.25" value="${r.diem ?? ''}" placeholder="Điểm">
-        <button data-del="${i}" title="Xóa">✕</button></div>`).join('') + '<button class="btn-ghost sm" id="f-add">+ Thêm ý chấm điểm</button>';
+        <button data-del="${i}" title="Xóa">${ph('x')}</button></div>`).join('') + `<button class="btn-ghost sm" id="f-add">${ph('plus')} Thêm ý chấm điểm</button>`;
     }
   };
 

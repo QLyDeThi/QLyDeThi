@@ -1,6 +1,6 @@
 /* views/teacher/myexams.js - ĐỀ CỦA TÔI: danh sách đề do giáo viên tạo, xem chi tiết, gửi duyệt, xóa nháp.
    API: GET /api/Dethi, GET /api/MonHoc, và các thao tác ở exam-detail.js */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { fmtDate, fmtNum, newestFirst } from '../../core/format.js';
 import { CREATE_MODE, STATUS } from '../../config/enums.js';
 import { confirmBox } from '../../core/modal.js';
@@ -53,6 +53,6 @@ function tableHtml() {
     `<span class="code">#${e.id}</span>`,
     esc(e.tieuDe) + (e.trangThai === 'Rejected' ? `<small class="why">Lý do: ${esc(e.lyDoTuChoi || 'Không ghi lý do')}</small>` : ''),
     esc(subjectName(e.monHocId)), CREATE_MODE[e.cachTao] || esc(e.cachTao), `${e.thoiGianLam} phút · ${fmtNum(e.tongDiem)} điểm`, statusBadge(e.trangThai), fmtDate(e.ngayTao),
-    `<div class="row-actions"><button data-act="view" data-id="${e.id}" title="Xem chi tiết">👁</button>${canEdit(e) ? `<button data-act="send" data-id="${e.id}" title="Gửi duyệt">📤</button>` : ''}${e.trangThai === 'Draft' ? `<button data-act="del" data-id="${e.id}" title="Xóa">🗑</button>` : ''}</div>`
+    `<div class="row-actions"><button data-act="view" data-id="${e.id}" title="Xem chi tiết">${ph('eye')}</button>${canEdit(e) ? `<button data-act="send" data-id="${e.id}" title="Gửi duyệt">${ph('paper-plane-tilt')}</button>` : ''}${e.trangThai === 'Draft' ? `<button data-act="del" data-id="${e.id}" title="Xóa">${ph('trash')}</button>` : ''}</div>`
   ]));
 }

@@ -1,6 +1,6 @@
 /* views/approver/stats.js - THỐNG KÊ của Trưởng bộ môn. Máy chủ chưa có API thống kê nên mọi số liệu tính ở trình duyệt từ:
    GET /api/PhanCongMonHoc/cua-toi, GET /api/Dethi, GET /api/MonHoc (đề không tính bản nháp vì đó là việc riêng của giáo viên) */
-import { $, esc, countUp } from '../../core/dom.js';
+import { $, esc, ph, countUp } from '../../core/dom.js';
 import { STATUS } from '../../config/enums.js';
 import { assignApi } from '../../api/assign.js';
 import { examsApi } from '../../api/exams.js';
@@ -43,10 +43,10 @@ function body() {
   const avg = days.length ? days.reduce((a, b) => a + b, 0) / days.length : null;
 
   const stats = statsRow([
-    { ico: '⏳', c: 'orange', label: 'Chờ duyệt', n: by('Pending').length, note: 'Cần xử lý' },
-    { ico: '✓', c: 'green', label: 'Đã duyệt', n: approved.length, note: decided ? `Tỉ lệ duyệt ${Math.round(approved.length / decided * 100)}%` : 'Chưa xử lý đề nào' },
-    { ico: '✕', c: 'purple', label: 'Từ chối', n: rejected.length, note: 'Đã trả lại giáo viên' },
-    { ico: '⏱', c: 'blue', label: 'Thời gian xử lý TB', n: avg === null ? 0 : Math.round(avg * 10) / 10, note: 'ngày, từ lúc tạo đến lúc duyệt' }
+    { ico: ph('hourglass-medium'), c: 'orange', label: 'Chờ duyệt', n: by('Pending').length, note: 'Cần xử lý' },
+    { ico: ph('check'), c: 'green', label: 'Đã duyệt', n: approved.length, note: decided ? `Tỉ lệ duyệt ${Math.round(approved.length / decided * 100)}%` : 'Chưa xử lý đề nào' },
+    { ico: ph('x'), c: 'purple', label: 'Từ chối', n: rejected.length, note: 'Đã trả lại giáo viên' },
+    { ico: ph('clock'), c: 'blue', label: 'Thời gian xử lý TB', n: avg === null ? 0 : Math.round(avg * 10) / 10, note: 'ngày, từ lúc tạo đến lúc duyệt' }
   ]);
 
   const ids = [...new Set([...mine.map(m => m.monHocId), ...exams.map(e => e.monHocId)])].filter(id => !subject || id === +subject);

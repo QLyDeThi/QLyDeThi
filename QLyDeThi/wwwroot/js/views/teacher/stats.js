@@ -1,6 +1,6 @@
 /* views/teacher/stats.js - THỐNG KÊ của Giáo viên. Máy chủ chưa có API thống kê nên mọi số liệu tính ngay ở trình duyệt từ:
    GET /api/PhanCongMonHoc/cua-toi, GET /api/CauHoi, GET /api/Chuong, GET /api/Dethi, GET /api/MonHoc */
-import { $, esc, countUp } from '../../core/dom.js';
+import { $, esc, ph, countUp } from '../../core/dom.js';
 import { newestFirst } from '../../core/format.js';
 import { STATUS, DIFFICULTY, QUESTION_TYPE } from '../../config/enums.js';
 import { assignApi } from '../../api/assign.js';
@@ -47,10 +47,10 @@ function body() {
   const approved = count('Approved'), rejected = count('Rejected'), decided = approved + rejected;
 
   const stats = statsRow([
-    { ico: '❓', c: 'blue', label: 'Câu hỏi', n: questions.length, note: `${questions.filter(q => q.loaiCauHoi === 'MultipleChoice').length} trắc nghiệm · ${questions.filter(q => q.loaiCauHoi === 'Essay').length} tự luận` },
-    { ico: '📝', c: 'purple', label: 'Đề đã tạo', n: exams.length, note: `${count('Draft')} nháp · ${count('Pending')} chờ duyệt` },
-    { ico: '✓', c: 'green', label: 'Đã duyệt', n: approved, note: decided ? `Tỉ lệ duyệt ${Math.round(approved / decided * 100)}%` : 'Chưa có đề được xử lý' },
-    { ico: '✕', c: 'orange', label: 'Bị từ chối', n: rejected, note: 'Cần sửa và gửi lại' }
+    { ico: ph('question'), c: 'blue', label: 'Câu hỏi', n: questions.length, note: `${questions.filter(q => q.loaiCauHoi === 'MultipleChoice').length} trắc nghiệm · ${questions.filter(q => q.loaiCauHoi === 'Essay').length} tự luận` },
+    { ico: ph('note-pencil'), c: 'purple', label: 'Đề đã tạo', n: exams.length, note: `${count('Draft')} nháp · ${count('Pending')} chờ duyệt` },
+    { ico: ph('check'), c: 'green', label: 'Đã duyệt', n: approved, note: decided ? `Tỉ lệ duyệt ${Math.round(approved / decided * 100)}%` : 'Chưa có đề được xử lý' },
+    { ico: ph('x'), c: 'orange', label: 'Bị từ chối', n: rejected, note: 'Cần sửa và gửi lại' }
   ]);
 
   const diffSegs = Object.entries(DIFFICULTY).map(([k, d]) => ({ key: k, label: d.label, color: d.color }));

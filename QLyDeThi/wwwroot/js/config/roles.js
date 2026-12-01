@@ -6,23 +6,23 @@
 export const ROLE_MAP = { QuanTriVien: 'admin', GiaoVien: 'teacher', TruongBoMon: 'approver', BoKhaoThi: 'examiner' };
 export const ROLE_REV = { admin: 'QuanTriVien', teacher: 'GiaoVien', approver: 'TruongBoMon', examiner: 'BoKhaoThi' };
 
-/* menu: [khóa màn hình, biểu tượng, nhãn] */
+/* menu: [khóa màn hình, biểu tượng Phosphor, nhãn] */
 export const ROLES = {
   admin: {
-    name: 'Quản trị viên', icon: '🛡️', desc: 'Tài khoản, môn học, phân công',
-    menu: [['home', '▦', 'Tổng quan'], ['users', '👥', 'Quản lý tài khoản'], ['subjects', '📚', 'Môn học'], ['assign', '🔗', 'Phân công môn']]
+    name: 'Quản trị viên', icon: '<i class="ph ph-shield-check" aria-hidden="true"></i>', desc: 'Tài khoản, môn học, phân công',
+    menu: [['home', '<i class="ph ph-squares-four" aria-hidden="true"></i>', 'Tổng quan'], ['users', '<i class="ph ph-users" aria-hidden="true"></i>', 'Quản lý tài khoản'], ['subjects', '<i class="ph ph-books" aria-hidden="true"></i>', 'Môn học'], ['assign', '<i class="ph ph-link-simple" aria-hidden="true"></i>', 'Phân công môn']]
   },
   teacher: {
-    name: 'Giáo viên', icon: '✏️', desc: 'Soạn câu hỏi, tạo đề thi',
-    menu: [['home', '▦', 'Tổng quan'], ['mysubjects', '📚', 'Môn phụ trách'], ['chapters', '📑', 'Chương'], ['questions', '❓', 'Ngân hàng câu hỏi'], ['create', '🧩', 'Tạo đề thi'], ['myexams', '📝', 'Đề của tôi'], ['stats', '📊', 'Thống kê']]
+    name: 'Giáo viên', icon: '<i class="ph ph-pencil-simple" aria-hidden="true"></i>', desc: 'Soạn câu hỏi, tạo đề thi',
+    menu: [['home', '<i class="ph ph-squares-four" aria-hidden="true"></i>', 'Tổng quan'], ['mysubjects', '<i class="ph ph-books" aria-hidden="true"></i>', 'Môn phụ trách'], ['chapters', '<i class="ph ph-bookmarks" aria-hidden="true"></i>', 'Chương'], ['questions', '<i class="ph ph-question" aria-hidden="true"></i>', 'Ngân hàng câu hỏi'], ['create', '<i class="ph ph-puzzle-piece" aria-hidden="true"></i>', 'Tạo đề thi'], ['myexams', '<i class="ph ph-note-pencil" aria-hidden="true"></i>', 'Đề của tôi'], ['stats', '<i class="ph ph-chart-bar" aria-hidden="true"></i>', 'Thống kê']]
   },
   approver: {
-    name: 'Trưởng bộ môn', icon: '✅', desc: 'Xem xét và duyệt đề',
-    menu: [['home', '▦', 'Tổng quan'], ['mysubjects', '📚', 'Môn phụ trách'], ['pending', '⏳', 'Đề chờ duyệt'], ['history', '🗂️', 'Lịch sử duyệt'], ['stats', '📊', 'Thống kê']]
+    name: 'Trưởng bộ môn', icon: '<i class="ph ph-check-circle" aria-hidden="true"></i>', desc: 'Xem xét và duyệt đề',
+    menu: [['home', '<i class="ph ph-squares-four" aria-hidden="true"></i>', 'Tổng quan'], ['mysubjects', '<i class="ph ph-books" aria-hidden="true"></i>', 'Môn phụ trách'], ['pending', '<i class="ph ph-hourglass-medium" aria-hidden="true"></i>', 'Đề chờ duyệt'], ['history', '<i class="ph ph-folder-open" aria-hidden="true"></i>', 'Lịch sử duyệt'], ['stats', '<i class="ph ph-chart-bar" aria-hidden="true"></i>', 'Thống kê']]
   },
   examiner: {
-    name: 'Bộ khảo thí', icon: '🖨️', desc: 'Xuất đề Word, PDF',
-    menu: [['home', '▦', 'Tổng quan'], ['approved', '✅', 'Đề đã duyệt'], ['exports', '🕘', 'Lịch sử xuất'], ['stats', '📊', 'Thống kê']]
+    name: 'Bộ khảo thí', icon: '<i class="ph ph-printer" aria-hidden="true"></i>', desc: 'Xuất đề Word, PDF',
+    menu: [['home', '<i class="ph ph-squares-four" aria-hidden="true"></i>', 'Tổng quan'], ['approved', '<i class="ph ph-check-circle" aria-hidden="true"></i>', 'Đề đã duyệt'], ['exports', '<i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i>', 'Lịch sử xuất'], ['stats', '<i class="ph ph-chart-bar" aria-hidden="true"></i>', 'Thống kê']]
   }
 };
 

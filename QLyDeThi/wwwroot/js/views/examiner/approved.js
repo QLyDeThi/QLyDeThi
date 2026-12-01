@@ -1,7 +1,7 @@
 /* views/examiner/approved.js - ĐỀ ĐÃ DUYỆT của Bộ khảo thí: xem đề và xuất file.
    API: GET /api/Dethi (BoKhaoThi thấy tất cả, màn này chỉ giữ đề Approved), GET /api/MonHoc,
         GET /api/Dethi/{id}/xuat/{word|dap-an-word|pdf|dap-an-pdf} (tải file về máy, máy chủ ghi lịch sử xuất) */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { fmtDate, fmtNum, newestFirst } from '../../core/format.js';
 import { run } from '../../core/run.js';
 import { examsApi } from '../../api/exams.js';
@@ -13,7 +13,7 @@ import { openReview } from '../approver/exam-review.js';
 let exams = [], nameOf = {};
 const f = { subject: '', q: '' };
 const subjectName = id => nameOf[id] || 'Môn #' + id;
-const KINDS = [['word', '📝 Đề Word'], ['dap-an-word', '🔑 Đáp án Word'], ['pdf', '📄 Đề PDF'], ['dap-an-pdf', '🔑 Đáp án PDF']];
+const KINDS = [['word', `${ph('file-doc')} Đề Word`], ['dap-an-word', `${ph('key')} Đáp án Word`], ['pdf', `${ph('file-pdf')} Đề PDF`], ['dap-an-pdf', `${ph('key')} Đáp án PDF`]];
 
 export async function load() {
   const [list, subjects] = await Promise.all([examsApi.list(), subjectsApi.list()]);
@@ -50,6 +50,6 @@ function tableHtml() {
   if (!list.length) return `<div class="table-card">${empty('Không có đề nào khớp bộ lọc')}</div>`;
   return table(['Mã', 'Tiêu đề', 'Môn học', 'Thời gian · Điểm', 'Ngày duyệt', 'Xuất file'], list.map(e => [
     `<span class="code">#${e.id}</span>`, esc(e.tieuDe), esc(subjectName(e.monHocId)), `${e.thoiGianLam} phút · ${fmtNum(e.tongDiem)} điểm`, fmtDate(e.ngayDuyet),
-    `<div class="export-btns"><button class="btn-ghost sm" data-id="${e.id}" data-k="view">👁 Xem</button>${KINDS.map(([k2, l]) => `<button class="btn-orange sm" data-id="${e.id}" data-k="${k2}">${l}</button>`).join('')}</div>`
+    `<div class="export-btns"><button class="btn-ghost sm" data-id="${e.id}" data-k="view">${ph('eye')} Xem</button>${KINDS.map(([k2, l]) => `<button class="btn-orange sm" data-id="${e.id}" data-k="${k2}">${l}</button>`).join('')}</div>`
   ]));
 }

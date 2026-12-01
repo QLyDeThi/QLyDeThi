@@ -2,7 +2,7 @@
    API dùng: GET /api/PhanCongMonHoc/cua-toi (môn của tôi), GET /api/CauHoi, GET /api/Dethi, GET /api/MonHoc (lấy tên môn của đề)
    Câu hỏi trả về là câu hỏi thuộc các môn được phân công (kể cả do giáo viên khác tạo); đề thi là đề do chính mình tạo. */
 import { S } from '../../core/state.js';
-import { esc } from '../../core/dom.js';
+import { esc, ph } from '../../core/dom.js';
 import { fmtDate, fmtNum, newestFirst } from '../../core/format.js';
 import { STATUS, DIFFICULTY, CREATE_MODE } from '../../config/enums.js';
 import { assignApi } from '../../api/assign.js';
@@ -34,8 +34,8 @@ export async function load() {
 
   S.badges = { myexams: rejected.length };
   S.notifications = [
-    ...rejected.map(e => ({ ico: '✕', c: 'bad', title: `Đề "${e.tieuDe}" bị từ chối`, sub: e.lyDoTuChoi || 'Không ghi lý do' })),
-    ...approved.slice(0, 2).map(e => ({ ico: '✓', c: 'ok', title: `Đề "${e.tieuDe}" đã được duyệt`, sub: subjectName(e.monHocId) }))
+    ...rejected.map(e => ({ ico: ph('x'), c: 'bad', title: `Đề "${e.tieuDe}" bị từ chối`, sub: e.lyDoTuChoi || 'Không ghi lý do' })),
+    ...approved.slice(0, 2).map(e => ({ ico: ph('check'), c: 'ok', title: `Đề "${e.tieuDe}" đã được duyệt`, sub: subjectName(e.monHocId) }))
   ];
   S.sideCard = exams.length ? meterCard('Đề đã được duyệt', approved.length, exams.length, `${inStatus('Pending').length} đề đang chờ duyệt`) : '';
 }
@@ -46,23 +46,23 @@ export function render() {
   const latest = recent[0];
 
   const top = hero({
-    chip: '✏️ Giáo viên', mark: 'Soạn đề', h1: ' từ ngân hàng câu hỏi của bạn',
+    chip: `${ph('pencil-simple')} Giáo viên`, mark: 'Soạn đề', h1: ' từ ngân hàng câu hỏi của bạn',
     sub: `Bạn phụ trách <b>${mine.length}</b> môn, có <b>${exams.length}</b> đề và <b>${rejected.length}</b> đề cần chỉnh sửa.`,
-    actions: [{ label: 'Tạo đề thi →', go: 'create' }, { label: 'Ngân hàng câu hỏi', go: 'questions' }],
+    actions: [{ label: `Tạo đề thi ${ph('arrow-right')}`, go: 'create' }, { label: 'Ngân hàng câu hỏi', go: 'questions' }],
     stats: [[questions.length, 'câu hỏi'], [exams.length, 'đề đã tạo'], [rejected.length, 'cần sửa']],
-    cap: '✏️', tags: ['Ngân hàng câu hỏi', 'Ma trận đề', 'Gửi duyệt'],
-    sheet: latest ? ['📝 ' + latest.tieuDe, `${(STATUS[latest.trangThai] || { label: latest.trangThai }).label} · ${subjectName(latest.monHocId)}`] : ['📝 Chưa có đề thi', 'Tạo đề đầu tiên của bạn']
+    cap: ph('pencil-simple'), tags: ['Ngân hàng câu hỏi', 'Ma trận đề', 'Gửi duyệt'],
+    sheetIcon: 'note-pencil', sheet: latest ? [latest.tieuDe, `${(STATUS[latest.trangThai] || { label: latest.trangThai }).label} · ${subjectName(latest.monHocId)}`] : ['Chưa có đề thi', 'Tạo đề đầu tiên của bạn']
   });
 
   const stats = statsRow([
-    { ico: '❓', c: 'blue', label: 'Câu hỏi trong môn của tôi', n: questions.length, note: `${multiple} trắc nghiệm · ${questions.length - multiple} tự luận` },
-    { ico: '📄', c: 'purple', label: 'Đề nháp', n: inStatus('Draft').length, note: 'Chưa gửi duyệt' },
-    { ico: '⏳', c: 'orange', label: 'Chờ duyệt', n: inStatus('Pending').length, note: 'Đang chờ trưởng bộ môn' },
-    { ico: '✕', c: 'green', label: 'Bị từ chối', n: rejected.length, note: 'Cần sửa và gửi lại', alert: rejected.length ? 'Sửa ngay' : '' }
+    { ico: ph('question'), c: 'blue', label: 'Câu hỏi trong môn của tôi', n: questions.length, note: `${multiple} trắc nghiệm · ${questions.length - multiple} tự luận` },
+    { ico: ph('file-text'), c: 'purple', label: 'Đề nháp', n: inStatus('Draft').length, note: 'Chưa gửi duyệt' },
+    { ico: ph('hourglass-medium'), c: 'orange', label: 'Chờ duyệt', n: inStatus('Pending').length, note: 'Đang chờ trưởng bộ môn' },
+    { ico: ph('x'), c: 'green', label: 'Bị từ chối', n: rejected.length, note: 'Cần sửa và gửi lại', alert: rejected.length ? 'Sửa ngay' : '' }
   ]);
 
   const alert = rejected.length
-    ? `<div class="alert-panel"><h3>⚠️ Đề bị từ chối cần chỉnh sửa</h3>${rejected.map(rejectedItem).join('')}</div>` : '';
+    ? `<div class="alert-panel"><h3>${ph('warning')} Đề bị từ chối cần chỉnh sửa</h3>${rejected.map(rejectedItem).join('')}</div>` : '';
 
   /* Câu hỏi theo môn và độ khó, theo đúng các môn được phân công (môn chưa có câu hỏi vẫn hiện số 0) */
   const diffSegs = Object.entries(DIFFICULTY).map(([key, d]) => ({ key, label: d.label, color: d.color }));

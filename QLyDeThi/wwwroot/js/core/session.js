@@ -9,6 +9,8 @@ import { ROLE_MAP } from '../config/roles.js';
 import { authApi } from '../api/auth.js';
 import { render } from './router.js';
 import { showAuthScreen } from '../views/auth/auth-shell.js';
+import { playAppEnter } from './motion.js';
+import { toast } from './toast.js';
 
 /* Hiện màn hình đăng nhập. kind: 'error' (mặc định) hoặc 'ok' (thông báo thành công) */
 export function showLogin(message, kind = 'error') {
@@ -24,7 +26,9 @@ export function showChangePassword(user) {
 /* Dùng cho mọi chỗ gọi API. Trả true nếu lỗi đã được xử lý (hết phiên, hoặc phải đổi mật khẩu) */
 export function handleAuthError(ex) {
   if (ex.status === 401 && S.user) {
-    showLogin('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
+    const msg = 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.';
+    showLogin(msg);
+    toast(msg, 'warn');
     return true;
   }
   if (ex.status === 403 && ex.batDoiMatKhau) {
@@ -50,13 +54,16 @@ export async function enter(u) {
   S.sideCard = '';
 
   $('#login').hidden = true;
-  $('#app').hidden = false;
+  const app = $('#app');
+  app.hidden = false;
+  playAppEnter(app);
   await render();
 }
 
 export async function logout() {
   try { await authApi.logout(); } catch (_) { }
   showLogin();
+  toast('Đã đăng xuất tài khoản', 'info');
 }
 
 export function bindLogout() {

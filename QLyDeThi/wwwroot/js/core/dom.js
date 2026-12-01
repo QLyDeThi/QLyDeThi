@@ -5,6 +5,9 @@ export const $$ = (selector, root = document) => [...root.querySelectorAll(selec
 /* Chống chèn mã HTML khi in dữ liệu người dùng nhập vào giao diện */
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/* Icon Phosphor chuẩn, dùng chung toàn website */
+export const ph = (name, cls = '') => `<i class="ph ph-${name}${cls ? ' ' + cls : ''}" aria-hidden="true"></i>`;
+
 /* Đếm số chạy từ 0 đến giá trị cuối (dùng cho thẻ thống kê: <b data-n="12">) */
 export function countUp(el, to, pad = 0) {
   const t0 = performance.now(), dur = 800;

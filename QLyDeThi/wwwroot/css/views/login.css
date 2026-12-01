@@ -1,14 +1,76 @@
-/* views/login.css - màn hình đăng nhập
-   (tách từ dashboard.css dòng 438-454, giữ nguyên thứ tự để không đổi giao diện) */
-/* ---- Trang đăng nhập ---- */
-.login { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; }
-.login-hero { padding: 48px 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.login-hero .logo { padding: 0 0 36px; }
-.login-hero h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.14; font-weight: 800; margin: 18px 0 14px; letter-spacing: -.02em; }
-.login-hero h1 mark { background: var(--mark); color: var(--mark-text); padding: 0 .2em; border-radius: 14px; display: inline-block; transform: rotate(-1deg); }
-.login-card { margin: 32px auto; width: min(470px, calc(100% - 32px)); padding: 30px; border-radius: 24px; border: 1px solid var(--border); background: color-mix(in srgb, var(--text) 9%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-lg); animation: fadeUp .5s var(--ease) both; }
-:root[data-theme="light"] .login-card { background: #fff; }
+/* views/login.css - màn hình đăng nhập với nền mesh aurora + lưới ô vuông chéo đồng bộ BTS */
+@keyframes orbDrift1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(45px, 30px, 0) scale(1.1); }
+}
+@keyframes orbDrift2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-40px, -35px, 0) scale(1.08); }
+}
+@keyframes ringSpin {
+  0% { transform: rotate(45deg) translateY(0); }
+  50% { transform: rotate(51deg) translateY(-12px); }
+  100% { transform: rotate(45deg) translateY(0); }
+}
+
+.login {
+  position: relative; z-index: 1; min-height: 100vh;
+  display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; overflow: hidden;
+  background:
+    radial-gradient(680px 520px at 14% 22%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 68%),
+    radial-gradient(640px 500px at 86% 80%, rgba(102, 16, 242, .15), transparent 68%),
+    radial-gradient(520px 420px at 78% 14%, rgba(14, 165, 233, .13), transparent 65%),
+    var(--bg);
+}
+
+/* Lưới ô vuông chéo phủ mờ dần ra viền */
+.login::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--primary) 11%, transparent) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--primary) 11%, transparent) 0 1px, transparent 1px 48px);
+  -webkit-mask-image: radial-gradient(ellipse 86% 80% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 86% 80% at 50% 50%, #000 35%, transparent 100%);
+}
+
+/* Lớp hạt sáng & khung hình học trang trí */
+.auth-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.auth-orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .75; will-change: transform; }
+.auth-orb.o1 { width: 420px; height: 420px; left: -90px; top: -80px; background: color-mix(in srgb, var(--primary) 30%, transparent); animation: orbDrift1 11s ease-in-out infinite alternate; }
+.auth-orb.o2 { width: 390px; height: 390px; right: -80px; bottom: -90px; background: rgba(102, 16, 242, .24); animation: orbDrift2 13s ease-in-out infinite alternate; }
+.auth-orb.o3 { width: 300px; height: 300px; right: 24%; top: 8%; background: rgba(232, 62, 140, .15); animation: orbDrift1 15s ease-in-out infinite alternate-reverse; }
+
+.auth-ring {
+  position: absolute; border-radius: 38px;
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 26%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--card) 35%, transparent), transparent);
+  animation: ringSpin 10s ease-in-out infinite;
+}
+.auth-ring.r1 { width: 220px; height: 220px; right: 6%; top: -54px; }
+.auth-ring.r2 { width: 180px; height: 180px; left: 4%; bottom: -48px; animation-delay: -5s; }
+
+.login-hero { position: relative; z-index: 1; padding: 48px 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.login-hero .logo { padding: 0 0 36px; animation: fadeUp .55s var(--ease) both; }
+.login-hero .logo-icon { animation: floatLogo 4.5s ease-in-out infinite; }
+.login-hero .hero-chip { animation: fadeUp .55s .08s var(--ease) both; }
+.login-hero h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.14; font-weight: 800; margin: 18px 0 14px; letter-spacing: -.02em; animation: fadeUp .6s .15s var(--ease) both; }
+.login-hero h1 mark { background: var(--mark); color: var(--mark-text); padding: 0 .2em; border-radius: 14px; display: inline-block; transform: rotate(-1deg); animation: markPop .65s .35s cubic-bezier(.34, 1.56, .64, 1) both; }
+.login-hero .hero-sub { animation: fadeUp .6s .22s var(--ease) both; }
+
+.login-card {
+  position: relative; z-index: 1;
+  margin: 32px auto; width: min(470px, calc(100% - 32px)); padding: 32px; border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 48px rgba(27, 46, 94, .12), 0 0 0 1px rgba(255, 255, 255, .4) inset;
+  animation: cardPop .45s var(--ease) both;
+}
+:root:is([data-theme="dark"], [data-theme="space"]) .login-card {
+  box-shadow: 0 22px 54px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06) inset;
+}
 .login-card h2 { font-size: 1.5rem; margin-bottom: 4px; }
+.login-card > .muted { margin-bottom: 18px; }
 .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 20px; }
 .role-card { display: flex; flex-direction: column; gap: 3px; padding: 14px; text-align: left; border-radius: 16px; border: 1px solid var(--border); background: var(--field-bg); color: var(--text); transition: transform .15s var(--ease), border-color .15s, background .15s; }
 .role-card:hover { transform: translateY(-3px); border-color: var(--primary); }
@@ -16,4 +78,3 @@
 .role-ico { font-size: 1.5rem; } .role-card small { color: var(--muted); font-size: .76rem; line-height: 1.3; }
 .form-err { color: var(--danger); margin-bottom: 12px; font-weight: 600; }
 .wide { width: 100%; }
-

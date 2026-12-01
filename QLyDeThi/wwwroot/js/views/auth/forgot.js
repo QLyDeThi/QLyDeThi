@@ -2,7 +2,7 @@
    Bước 1: nhập email -> POST /api/auth/forgot-password (server luôn báo thành công, không lộ email có tồn tại hay không).
    Bước 2: nhập mã OTP 6 số (hiệu lực 10 phút, sai 5 lần thì phải xin mã mới) + mật khẩu mới (tối thiểu 8 ký tự)
            -> POST /api/auth/reset-password. Thành công thì quay về Đăng nhập. */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { invalid } from '../../core/modal.js';
 import { toast } from '../../core/toast.js';
 import { authApi } from '../../api/auth.js';
@@ -27,7 +27,7 @@ export function render({ step = 1, email = '', message = '' } = {}) {
       <button class="btn-orange wide" id="f-btn" type="submit">Đặt lại mật khẩu</button>
       <div class="auth-links">
         <button type="button" class="link" id="f-resend">Gửi lại mã</button>
-        <button type="button" class="link" id="f-back">← Quay lại đăng nhập</button>
+        <button type="button" class="link" id="f-back">${ph('arrow-left')} Quay lại đăng nhập</button>
       </div>
     </form>`;
   }
@@ -38,7 +38,7 @@ export function render({ step = 1, email = '', message = '' } = {}) {
     <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email" value="${esc(email)}" required></div>
     <p id="f-err" class="form-err" role="alert" hidden></p>
     <button class="btn-orange wide" id="f-btn" type="submit">Gửi mã OTP</button>
-    <div class="auth-links"><button type="button" class="link" id="f-back">← Quay lại đăng nhập</button></div>
+    <div class="auth-links"><button type="button" class="link" id="f-back">${ph('arrow-left')} Quay lại đăng nhập</button></div>
   </form>`;
 }
 
@@ -59,9 +59,11 @@ export function bind(slot, params = {}) {
       btn.disabled = true; btn.textContent = 'Đang gửi...';
       try {
         const r = await authApi.forgotPassword(email);
+        toast(r.thongBao || 'Đã gửi mã OTP', 'info');
         showAuthScreen('forgot', { step: 2, email, message: r.thongBao });
       } catch (ex) {
         showError(ex.message);
+        toast(ex.message, 'error');
         btn.disabled = false; btn.textContent = 'Gửi mã OTP';
       }
     });
@@ -92,9 +94,11 @@ export function bind(slot, params = {}) {
     btn.disabled = true; btn.textContent = 'Đang xử lý...';
     try {
       const r = await authApi.resetPassword({ email, maOtp: otp.value, matKhauMoi: p1.value, xacNhanMatKhauMoi: p2.value });
+      toast(r.thongBao || 'Đặt lại mật khẩu thành công');
       showAuthScreen('login', { message: r.thongBao, kind: 'ok' });
     } catch (ex) {
       showError(ex.message);
+      toast(ex.message, 'error');
       btn.disabled = false; btn.textContent = 'Đặt lại mật khẩu';
     }
   });

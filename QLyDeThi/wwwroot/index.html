@@ -7,28 +7,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ExamManager - Quản lý đề thi</title>
+    <title>BTS - Quản lý đề thi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+    <link rel="stylesheet" href="lib/fuiToast/fuiToast.css?v=2">
 
     <!-- CSS: thứ tự bên dưới là thứ tự cascade, đừng đổi chỗ -->
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/layout/shell.css">
+    <link rel="stylesheet" href="css/base.css?v=10">
+    <link rel="stylesheet" href="css/layout/shell.css?v=13">
     <link rel="stylesheet" href="css/components/section.css">
-    <link rel="stylesheet" href="css/components/stats.css">
-    <link rel="stylesheet" href="css/components/panels.css">
+    <link rel="stylesheet" href="css/components/stats.css?v=4">
+    <link rel="stylesheet" href="css/components/panels.css?v=7">
     <link rel="stylesheet" href="css/components/table.css">
-    <link rel="stylesheet" href="css/motion.css">
-    <link rel="stylesheet" href="css/theme/space.css">
-    <link rel="stylesheet" href="css/views/home.css">
-    <link rel="stylesheet" href="css/theme/roles.css">
-    <link rel="stylesheet" href="css/views/login.css">
-    <link rel="stylesheet" href="css/components/forms-modal.css">
+    <link rel="stylesheet" href="css/motion.css?v=11">
+    <link rel="stylesheet" href="css/theme/space.css?v=6">
+    <link rel="stylesheet" href="css/views/home.css?v=5">
+    <link rel="stylesheet" href="css/theme/roles.css?v=6">
+    <link rel="stylesheet" href="css/views/login.css?v=8">
+    <link rel="stylesheet" href="css/components/forms-modal.css?v=10">
     <link rel="stylesheet" href="css/views/role-widgets.css">
     <link rel="stylesheet" href="css/responsive-role.css">
     <link rel="stylesheet" href="css/views/auth.css">
     <link rel="stylesheet" href="css/views/admin.css">
-    <link rel="stylesheet" href="css/views/teacher.css">
+    <link rel="stylesheet" href="css/views/teacher.css?v=5">
     <link rel="stylesheet" href="css/views/examiner.css">
 </head>
 <body>
@@ -40,8 +42,8 @@
     <div class="app" id="app" hidden>
         <aside class="sidebar" id="sidebar">
             <div class="logo">
-                <div class="logo-icon">E</div>
-                <div><h2>ExamManager</h2><span id="roleTag">HỆ THỐNG QUẢN LÝ ĐỀ THI</span></div>
+                <div class="logo-icon">BTS</div>
+                <div><h2>BTS</h2><span id="roleTag">HỆ THỐNG QUẢN LÝ ĐỀ THI</span></div>
             </div>
             <div class="menu-title">MENU CHÍNH</div>
             <nav class="menu" id="menu"></nav>
@@ -49,36 +51,78 @@
             <div class="sidebar-bottom">
                 <div class="user-avatar" id="avatar"></div>
                 <div class="user-info"><strong id="whoName"></strong><span id="whoRole"></span></div>
-                <button class="icon-btn logout" id="logout" title="Đăng xuất" aria-label="Đăng xuất">⏻</button>
+                <button class="icon-btn logout" id="logout" title="Đăng xuất" aria-label="Đăng xuất"><i class="ph ph-sign-out" aria-hidden="true"></i></button>
             </div>
         </aside>
 
         <main class="main-content">
             <header class="topbar">
-                <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Mở menu">☰</button>
+                <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Mở menu"><i class="ph ph-list" aria-hidden="true"></i></button>
                 <div class="topbar-title"><h2 id="pageTitle">Tổng quan</h2><p id="pageSub"></p></div>
-                <label class="search">
-                    <span>🔍</span>
-                    <input id="globalSearch" type="search" placeholder="Tìm đề thi, câu hỏi..." autocomplete="off">
-                    <kbd>/</kbd>
-                </label>
+                <div class="search-wrap" id="searchWrap">
+                    <label class="search">
+                        <span><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>
+                        <input id="globalSearch" type="search" placeholder="Tìm chức năng, đề thi, tài khoản..." autocomplete="off">
+                        <kbd>/</kbd>
+                    </label>
+                    <div class="dropdown-menu search-dd" id="searchMenu"></div>
+                </div>
                 <div class="topbar-right">
-                    <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng tối">☀️</button>
+                    <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng tối"><i class="ph ph-sun" aria-hidden="true"></i></button>
                     <div class="dropdown">
-                        <button class="icon-btn notification" id="bellBtn" aria-label="Thông báo">🔔<i class="dot hide" id="bellDot">0</i></button>
+                        <button class="icon-btn notification" id="bellBtn" aria-label="Thông báo"><i class="ph ph-bell" aria-hidden="true"></i><i class="dot hide" id="bellDot">0</i></button>
                         <div class="dropdown-menu" id="bellMenu"></div>
                     </div>
-                    <div class="topbar-user" id="topAvatar"></div>
+                    <div class="dropdown user-menu">
+                        <button class="topbar-user" id="topAvatar" type="button" title="Tài khoản" aria-label="Menu tài khoản" aria-haspopup="true"></button>
+                        <div class="dropdown-menu user-dd" id="userMenu"></div>
+                    </div>
                 </div>
             </header>
             <!-- Mỗi màn hình được vẽ vào đây -->
             <section class="content" id="view"></section>
+
+            <footer class="app-footer">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <h3>BTS</h3>
+                        <p>Hệ thống được phát triển bởi nhóm BTS. Giải pháp quản lý ngân hàng câu hỏi, lập ma trận, duyệt đề và xuất đề thi đồng bộ cho nhà trường.</p>
+                        <span>Hệ thống hoạt động: 24/7</span>
+                    </div>
+                    <div class="footer-col">
+                        <h4>THÀNH VIÊN NHÓM</h4>
+                        <ul>
+                            <li>Thái Bảo</li>
+                            <li>Văn Toàn</li>
+                            <li>Ngọc Sáng</li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4>CHỨC NĂNG CHÍNH</h4>
+                        <ul>
+                            <li>Quản trị tài khoản &amp; phân công</li>
+                            <li>Ngân hàng câu hỏi &amp; ma trận</li>
+                            <li>Xem xét &amp; phê duyệt đề thi</li>
+                            <li>Xuất đề thi Word &amp; PDF</li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4>THÔNG TIN HỆ THỐNG</h4>
+                        <ul>
+                            <li>Phân quyền riêng theo 4 vai trò</li>
+                            <li>Xác thực bảo mật &amp; OTP Email</li>
+                            <li>Hỗ trợ giao diện Sáng / Tối</li>
+                            <li>Bản quyền &copy; 2026 Nhóm BTS</li>
+                        </ul>
+                    </div>
+                </div>
+            </footer>
         </main>
     </div>
 
     <div id="modalRoot"></div>
-    <div class="toasts" id="toasts" aria-live="polite"></div>
 
-    <script type="module" src="js/main.js"></script>
+    <script src="lib/fuiToast/fuiToast.min.js?v=2"></script>
+    <script type="module" src="js/main.js?v=11"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
    Quy tắc máy chủ: sửa / gửi duyệt khi Bản nháp hoặc Bị từ chối; xóa chỉ khi Bản nháp; không đổi môn / cách tạo / tổng điểm
    khi đề đã có câu hỏi (nên form sửa chỉ cho đổi tiêu đề và thời gian).
    Câu hỏi trong đề lấy từ GET /api/Dethi/{id}/cau-hoi (DeThiCauHoiController.cs). */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { toast } from '../../core/toast.js';
 import { modal, closeModal, confirmBox, invalid } from '../../core/modal.js';
 import { run } from '../../core/run.js';
@@ -18,7 +18,7 @@ import { questionPicker } from '../../components/question-picker.js';
 export const canEdit = e => e.trangThai === 'Draft' || e.trangThai === 'Rejected';
 
 export async function openExamDetail({ exam, subjectName, onDone }) {
-  const ov = modal('<div class="empty">⏳<p>Đang tải đề thi...</p></div>');
+  const ov = modal(`<div class="empty">${ph('hourglass-medium')}<p>Đang tải đề thi...</p></div>`);
   ov.firstElementChild.classList.add('xwide');
 
   let qs = null, qErr = '', matrix = [];
@@ -33,11 +33,11 @@ export async function openExamDetail({ exam, subjectName, onDone }) {
     ${exam.trangThai === 'Rejected' ? `<div class="hint-box"><b>Lý do từ chối:</b> ${esc(exam.lyDoTuChoi || 'Không ghi lý do')}</div>` : ''}
     ${examInfoHtml(exam, subjectName)}${examMatrixHtml(matrix)}${examQuestionsHtml(qs, qErr)}
     <div class="modal-foot">
-      ${exam.trangThai === 'Draft' ? act('d-del', '🗑 Xóa đề') : ''}
-      ${editable ? act('d-edit', '✏️ Sửa thông tin') : ''}
-      ${editable && exam.cachTao === 'Manual' && qs ? act('d-q', '🧩 Sửa danh sách câu') : ''}
-      ${editable && exam.cachTao === 'Random' ? act('d-regen', '🎲 Sinh lại đề') : ''}
-      ${editable ? act('d-send', '📤 Gửi duyệt', 'btn-orange sm') : ''}
+      ${exam.trangThai === 'Draft' ? act('d-del', `${ph('trash')} Xóa đề`) : ''}
+      ${editable ? act('d-edit', `${ph('pencil-simple')} Sửa thông tin`) : ''}
+      ${editable && exam.cachTao === 'Manual' && qs ? act('d-q', `${ph('puzzle-piece')} Sửa danh sách câu`) : ''}
+      ${editable && exam.cachTao === 'Random' ? act('d-regen', `${ph('shuffle')} Sinh lại đề`) : ''}
+      ${editable ? act('d-send', `${ph('paper-plane-tilt')} Gửi duyệt`, 'btn-orange sm') : ''}
       ${act('d-close', 'Đóng')}</div>`;
 
   const done = () => { closeModal(ov); onDone(); };

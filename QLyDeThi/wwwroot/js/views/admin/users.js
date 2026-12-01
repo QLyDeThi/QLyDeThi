@@ -5,7 +5,7 @@
      Nếu gửi email thất bại thì tài khoản vẫn được tạo nhưng ở trạng thái khóa (máy chủ vẫn trả thành công kèm lời nhắn).
    - Mã người dùng và tên đăng nhập không sửa được sau khi tạo. Email không được trùng. */
 import { S } from '../../core/state.js';
-import { $, $$, esc } from '../../core/dom.js';
+import { $, $$, esc, ph } from '../../core/dom.js';
 import { fmtDate } from '../../core/format.js';
 import { modal, closeModal, confirmBox, invalid } from '../../core/modal.js';
 import { toast } from '../../core/toast.js';
@@ -70,8 +70,8 @@ function tableHtml() {
   return table(['Mã', 'Tên đăng nhập', 'Họ tên', 'Email', 'Vai trò', 'Trạng thái', 'Ngày tạo', ''], list.map(u => [
     esc(u.code), `<span class="code">${esc(u.username)}</span>`, esc(u.fullName), esc(u.email), esc(ROLES[u.role] ? ROLES[u.role].name : u.role),
     statusCell(u), fmtDate(u.createdAt),
-    `<div class="row-actions"><button data-act="edit" data-id="${u.id}" title="Sửa">✏️</button>
-       <button data-act="lock" data-id="${u.id}" title="${u.active ? 'Khóa' : 'Mở khóa'}">${u.active ? '🔒' : '🔓'}</button></div>`
+    `<div class="row-actions"><button data-act="edit" data-id="${u.id}" title="Sửa">${ph('pencil-simple')}</button>
+       <button data-act="lock" data-id="${u.id}" title="${u.active ? 'Khóa' : 'Mở khóa'}">${ph(u.active ? 'lock' : 'lock-open')}</button></div>`
   ]));
 }
 

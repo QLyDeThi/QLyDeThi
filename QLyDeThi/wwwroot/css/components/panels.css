@@ -1,23 +1,33 @@
 /* components/panels.css - panel, biểu đồ cột/tròn, timeline, quy trình
    (tách từ dashboard.css dòng 144-198, giữ nguyên thứ tự để không đổi giao diện) */
 /* ===== Panels ===== */
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
 .two-col.wide-left { grid-template-columns: 1.6fr 1fr; }
 .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); min-width: 0; }
+.panel + .two-col, .panel + .panel, .panel + .alert-panel, .panel + .section-heading, .panel + .table-card { margin-top: 20px; }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 .panel-head h3 { font-size: 1.02rem; }
 .panel-head p { color: var(--muted); font-size: .84rem; }
-.legend { display: flex; gap: 14px; font-size: .8rem; color: var(--muted); }
-.lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); }
+.lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .lg.easy, .seg-bar .easy { background: #22c55e; } .lg.mid, .seg-bar .mid { background: #f59e0b; } .lg.hard, .seg-bar .hard { background: #ef4444; }
 
-.hbars { display: grid; gap: 16px; }
-.hbar { display: grid; grid-template-columns: 110px 1fr 44px; gap: 12px; align-items: center; font-size: .9rem; }
-.hbar .name { font-weight: 500; }
-.hbar .val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
-.seg-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--primary-soft); width: var(--w); transform-origin: left; animation: grow .8s var(--ease) both; animation-delay: calc(var(--i) * 90ms + .2s); }
-.seg-bar span { transition: filter .15s; } .seg-bar span:hover { filter: brightness(1.15); }
-.bar-track { width: 100%; }
+.hbars { display: grid; gap: 12px; }
+.hbar { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--field-bg); border: 1px solid var(--border); font-size: .88rem; }
+.hbar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.hbar .name { font-weight: 600; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+.hbar .val { font-size: .8rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hbar .val b { color: var(--text); font-size: .92rem; }
+.bar-track { width: 100%; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
+.seg-bar { display: flex; gap: 2px; height: 100%; border-radius: 999px; overflow: hidden; width: var(--w); transform-origin: left; animation: grow .7s var(--ease) both; animation-delay: calc(min(var(--i, 0), 8) * 70ms + .1s); }
+.seg-bar span { transition: filter .15s; min-width: 4px; } .seg-bar span:hover { filter: brightness(1.12); }
+.hbar-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--muted); }
+.hb-stat { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.hb-stat i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.hb-stat b { color: var(--text); }
+.hb-stat em { font-style: normal; color: var(--muted); }
+.hb-stat.zero { opacity: .55; }
+.hb-empty { font-size: .78rem; color: var(--muted); font-style: italic; }
 
 .donut-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; justify-content: center; }
 .donut { position: relative; width: 150px; height: 150px; }

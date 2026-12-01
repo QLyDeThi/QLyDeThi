@@ -2,7 +2,7 @@
    openReview({ exam, subjectName, onDone, readonly })  - readonly = true chỉ xem (dùng ở Lịch sử duyệt).
    API: GET /api/Dethi/{id}/cau-hoi (DeThiCauHoiController.cs), GET /api/MaTranDe/de-thi/{id}, POST /api/Dethi/{id}/duyet | tu-choi
    Máy chủ: chỉ xử lý đề đang Pending thuộc môn mình được phân công; lý do từ chối bắt buộc, tối đa 500 ký tự. */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { modal, closeModal, confirmBox, invalid } from '../../core/modal.js';
 import { run } from '../../core/run.js';
 import { handleAuthError } from '../../core/session.js';
@@ -13,7 +13,7 @@ import { examInfoHtml, examMatrixHtml, examQuestionsHtml } from '../../component
 const MAX_REASON = 500;
 
 export async function openReview({ exam, subjectName, onDone, readonly = false }) {
-  const ov = modal('<div class="empty">⏳<p>Đang tải đề thi...</p></div>');
+  const ov = modal(`<div class="empty">${ph('hourglass-medium')}<p>Đang tải đề thi...</p></div>`);
   ov.firstElementChild.classList.add('xwide');
 
   let qs = null, qErr = '', matrix = [];
@@ -26,7 +26,7 @@ export async function openReview({ exam, subjectName, onDone, readonly = false }
     ${exam.trangThai === 'Rejected' ? `<div class="hint-box"><b>Lý do từ chối:</b> ${esc(exam.lyDoTuChoi || 'Không ghi lý do')}</div>` : ''}
     ${examInfoHtml(exam, subjectName)}${examMatrixHtml(matrix)}${examQuestionsHtml(qs, qErr)}
     <div class="modal-foot">
-      ${canJudge ? '<button class="btn-ghost sm" id="r-no">✕ Từ chối</button><button class="btn-orange sm" id="r-ok">✓ Duyệt đề</button>' : ''}
+      ${canJudge ? `<button class="btn-ghost sm" id="r-no">${ph('x')} Từ chối</button><button class="btn-orange sm" id="r-ok">${ph('check')} Duyệt đề</button>` : ''}
       <button class="btn-ghost" id="r-close">Đóng</button></div>`;
 
   const done = () => { closeModal(ov); onDone(); };

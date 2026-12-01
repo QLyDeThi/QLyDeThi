@@ -4,7 +4,7 @@
    Dùng ở: views/teacher/create.js (tạo đề) và views/teacher/exam-detail.js (sửa danh sách câu của đề).
    questionPicker(root, { questions, chapters, selected: [{id, diem}], getTotal: () => số })
    trả về { getList(), validate(), refresh() }  - getList() cho ra [{ cauHoiId, thuTu, diem }] đúng định dạng máy chủ. */
-import { $, $$, esc } from '../core/dom.js';
+import { $, $$, esc, ph } from '../core/dom.js';
 import { fmtNum } from '../core/format.js';
 import { DIFFICULTY, QUESTION_TYPE } from '../config/enums.js';
 import { difficultyBadge, typeLabel } from './badge.js';
@@ -60,7 +60,7 @@ export function questionPicker(mountPoint, { questions, chapters, selected = [],
       ? sel.map((s, i) => `<div class="pick sel"><b class="no">${i + 1}</b>
           <span>${esc(cut(byId[s.id].noiDung, 80))}<small>${typeLabel(byId[s.id].loaiCauHoi)} · ${difficultyBadge(byId[s.id].doKho)}</small></span>
           <input type="number" min="0" step="0.25" value="${s.diem}" data-diem="${s.id}" title="Điểm">
-          <span class="mv"><button data-mv="${s.id}" data-d="-1" title="Lên" ${i === 0 ? 'disabled' : ''}>↑</button><button data-mv="${s.id}" data-d="1" title="Xuống" ${i === sel.length - 1 ? 'disabled' : ''}>↓</button><button data-rm="${s.id}" title="Bỏ">✕</button></span></div>`).join('')
+          <span class="mv"><button data-mv="${s.id}" data-d="-1" title="Lên" ${i === 0 ? 'disabled' : ''}>${ph('arrow-up')}</button><button data-mv="${s.id}" data-d="1" title="Xuống" ${i === sel.length - 1 ? 'disabled' : ''}>${ph('arrow-down')}</button><button data-rm="${s.id}" title="Bỏ">${ph('x')}</button></span></div>`).join('')
       : '<p class="muted">Chưa chọn câu nào. Tick câu hỏi ở bên trái.</p>';
     drawFoot();
   }

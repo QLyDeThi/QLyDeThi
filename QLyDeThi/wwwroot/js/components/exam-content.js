@@ -1,6 +1,6 @@
 /* components/exam-content.js - HIỂN THỊ nội dung một đề thi (thông tin, ma trận, các câu hỏi kèm đáp án).
    Dùng chung cho giáo viên (views/teacher/exam-detail.js) và trưởng bộ môn (views/approver/exam-review.js). */
-import { esc } from '../core/dom.js';
+import { esc, ph } from '../core/dom.js';
 import { fmtDate, fmtNum } from '../core/format.js';
 import { CREATE_MODE } from '../config/enums.js';
 import { difficultyBadge, typeLabel } from './badge.js';
@@ -20,7 +20,7 @@ export const examQuestionsHtml = (qs, qErr = '') => `<h4>Câu hỏi trong đề 
   ? (qs.length ? qs.map(q => `<div class="q-line"><b>Câu ${q.thuTu}</b> (${fmtNum(q.diem)} điểm) · ${typeLabel(q.loaiCauHoi)} · ${difficultyBadge(q.doKho)} · <span class="muted">${esc(q.tenChuong)}</span>
       <div>${esc(q.noiDung).replace(/\n/g, '<br>')}</div>
       ${q.loaiCauHoi === 'MultipleChoice'
-        ? q.dapAn.map(a => `<div class="opt ${a.laDapAnDung ? 'right' : ''}">${a.laDapAnDung ? '✓ ' : '○ '}${esc(a.noiDung)}</div>`).join('')
+        ? q.dapAn.map(a => `<div class="opt ${a.laDapAnDung ? 'right' : ''}">${a.laDapAnDung ? ph('check') + ' ' : ph('circle') + ' '}${esc(a.noiDung)}</div>`).join('')
         : (q.dapAnMau ? `<div class="opt">Đáp án mẫu: ${esc(q.dapAnMau)}</div>` : '') + q.dapAn.map(a => `<div class="opt">• ${esc(a.noiDung)} (${fmtNum(a.diem)} điểm)</div>`).join('')}</div>`).join('')
     : '<p class="muted">Đề chưa có câu hỏi nào.</p>')
   : `<p class="bad">${esc(qErr)}</p>`);

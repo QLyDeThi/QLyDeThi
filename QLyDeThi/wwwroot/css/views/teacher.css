@@ -12,8 +12,8 @@ textarea { min-height: 90px; resize: vertical; width: 100%; }
 .ans-row input[type=text], .ans-row input:not([type]) { flex: 1; min-width: 0; }
 .ans-row input[type=number] { width: 90px; }
 .ans-row .ok-tick { display: flex; align-items: center; gap: 6px; font-size: .82rem; white-space: nowrap; color: var(--muted); }
-.ans-row .ok-tick input { width: 18px; height: 18px; accent-color: #ff8a1f; }
-.ans-row button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+.ans-row .ok-tick input { width: 18px; height: 18px; accent-color: var(--primary); }
+.ans-row button { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: .9rem; }
 .q-view p { margin: 6px 0; }
 .q-view .opt { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); margin: 6px 0; }
 .q-view .opt.right { background: var(--success-soft); border-color: var(--success); font-weight: 700; }
@@ -22,7 +22,7 @@ textarea { min-height: 90px; resize: vertical; width: 100%; }
 /* Tạo đề */
 .exam-head { display: grid; grid-template-columns: 1.2fr 2fr 1fr 1fr; gap: 12px; }
 .tabs { display: flex; gap: 8px; margin: 10px 0 14px; }
-.tabs button { padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); font-weight: 700; }
+.tabs button { padding: 7px 15px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); font-weight: 600; font-size: .88rem; }
 .tabs button.on { background: var(--btn-grad); border-color: transparent; color: #fff; }
 .picker { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .picker-pane { min-width: 0; }
@@ -30,14 +30,14 @@ textarea { min-height: 90px; resize: vertical; width: 100%; }
 .pick-list { max-height: 440px; overflow: auto; border: 1px solid var(--border); border-radius: 14px; padding: 6px 10px; background: var(--field-bg); }
 .pick { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; font-size: .9rem; }
 .pick:last-child { border-bottom: 0; }
-.pick input[type=checkbox] { margin-top: 3px; width: 17px; height: 17px; accent-color: #ff8a1f; }
+.pick input[type=checkbox] { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--primary); }
 .pick small { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
 .pick.sel { cursor: default; align-items: center; }
 .pick.sel > span:nth-of-type(1) { flex: 1; min-width: 0; }
 .pick .no { min-width: 22px; color: var(--primary); }
 .pick.sel input[type=number] { width: 70px; height: 34px; }
 .mv { display: flex; gap: 4px; }
-.mv button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+.mv button { width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: .85rem; }
 .mv button:disabled { opacity: .35; }
 .pick-foot, .matrix-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .ok { color: var(--success); } .bad { color: var(--danger); }

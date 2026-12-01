@@ -2,7 +2,7 @@
    API dùng: GET /api/NguoiDung, GET /api/MonHoc, GET /api/PhanCongMonHoc
    Mọi số liệu tính ở trình duyệt từ 3 danh sách này (máy chủ chưa có API thống kê). */
 import { S } from '../../core/state.js';
-import { esc } from '../../core/dom.js';
+import { esc, ph } from '../../core/dom.js';
 import { listNames } from '../../core/format.js';
 import { usersApi } from '../../api/users.js';
 import { subjectsApi } from '../../api/subjects.js';
@@ -38,10 +38,10 @@ export async function load() {
 
   /* Việc cần chú ý: dùng cho cả khung "Cần chú ý" và chuông thông báo */
   const attention = [];
-  if (locked.length) attention.push({ ico: '🔒', c: 'bad', go: 'users', title: `${locked.length} tài khoản đang bị khóa`, sub: listNames(locked.map(u => u.fullName)) });
-  if (unassigned.length) attention.push({ ico: '🔗', c: 'warn', go: 'assign', title: `${unassigned.length} người chưa được phân công môn`, sub: listNames(unassigned.map(u => u.fullName)) });
-  if (noStaff.length) attention.push({ ico: '📚', c: 'warn', go: 'assign', title: `${noStaff.length} môn chưa có người phụ trách`, sub: listNames(noStaff.map(s => s.name)) });
-  if (mustChange.length) attention.push({ ico: '🔑', c: 'info', go: 'users', title: `${mustChange.length} tài khoản chưa đổi mật khẩu lần đầu`, sub: listNames(mustChange.map(u => u.fullName)) });
+  if (locked.length) attention.push({ ico: ph('lock'), c: 'bad', go: 'users', title: `${locked.length} tài khoản đang bị khóa`, sub: listNames(locked.map(u => u.fullName)) });
+  if (unassigned.length) attention.push({ ico: ph('link-simple'), c: 'warn', go: 'assign', title: `${unassigned.length} người chưa được phân công môn`, sub: listNames(unassigned.map(u => u.fullName)) });
+  if (noStaff.length) attention.push({ ico: ph('books'), c: 'warn', go: 'assign', title: `${noStaff.length} môn chưa có người phụ trách`, sub: listNames(noStaff.map(s => s.name)) });
+  if (mustChange.length) attention.push({ ico: ph('key'), c: 'info', go: 'users', title: `${mustChange.length} tài khoản chưa đổi mật khẩu lần đầu`, sub: listNames(mustChange.map(u => u.fullName)) });
 
   D = { users, subjects, staff, locked, unassigned, attention, count, active: users.filter(u => u.active).length, activeSubjects: subjects.filter(s => s.active).length };
 
@@ -54,19 +54,19 @@ export function render() {
   const { users, subjects, staff, locked, unassigned, attention, count } = D;
 
   const top = hero({
-    chip: '🛡️ Quản trị hệ thống', mark: 'Quản trị', h1: ' tài khoản, môn học và phân công',
+    chip: `${ph('shield-check')} Quản trị hệ thống`, mark: 'Quản trị', h1: ' tài khoản, môn học và phân công',
     sub: `Hiện có <b>${users.length}</b> tài khoản, trong đó <b>${locked.length}</b> đang bị khóa.`,
-    actions: [{ label: 'Quản lý tài khoản', go: 'users' }, { label: 'Phân công môn →', go: 'assign' }],
+    actions: [{ label: 'Quản lý tài khoản', go: 'users' }, { label: `Phân công môn ${ph('arrow-right')}`, go: 'assign' }],
     stats: [[users.length, 'tài khoản'], [subjects.length, 'môn học'], [locked.length, 'bị khóa']],
-    cap: '🛡️', tags: ['Phân quyền', 'Môn học', 'Tài khoản'],
-    sheet: ['🔗 Chờ phân công', `${unassigned.length} người chưa có môn`]
+    cap: ph('shield-check'), tags: ['Phân quyền', 'Môn học', 'Tài khoản'],
+    sheetIcon: 'link-simple', sheet: ['Chờ phân công', `${unassigned.length} người chưa có môn`]
   });
 
   const stats = statsRow([
-    { ico: '👥', c: 'purple', label: 'Tổng tài khoản', n: users.length, note: `${D.active} đang hoạt động` },
-    { ico: '🔒', c: 'orange', label: 'Tài khoản bị khóa', n: locked.length, note: 'Không đăng nhập được', alert: locked.length ? 'Cần xem lại' : '' },
-    { ico: '📚', c: 'blue', label: 'Môn học hoạt động', n: D.activeSubjects, note: `${subjects.length} môn tất cả` },
-    { ico: '🔗', c: 'green', label: 'Chờ phân công', n: unassigned.length, note: 'Giáo viên, trưởng bộ môn chưa có môn', alert: unassigned.length ? 'Cần xử lý' : '' }
+    { ico: ph('users'), c: 'purple', label: 'Tổng tài khoản', n: users.length, note: `${D.active} đang hoạt động` },
+    { ico: ph('lock'), c: 'orange', label: 'Tài khoản bị khóa', n: locked.length, note: 'Không đăng nhập được', alert: locked.length ? 'Cần xem lại' : '' },
+    { ico: ph('books'), c: 'blue', label: 'Môn học hoạt động', n: D.activeSubjects, note: `${subjects.length} môn tất cả` },
+    { ico: ph('link-simple'), c: 'green', label: 'Chờ phân công', n: unassigned.length, note: 'Giáo viên, trưởng bộ môn chưa có môn', alert: unassigned.length ? 'Cần xử lý' : '' }
   ]);
 
   const roles = donut([
@@ -79,7 +79,7 @@ export function render() {
   const todo = attention.length
     ? `<div class="list">${attention.map(a => `<div class="item queue"><div class="queue-main"><b>${a.ico} ${esc(a.title)}</b><small>${esc(a.sub)}</small></div>
         <div class="queue-act"><button class="btn-ghost sm" data-go="${a.go}">Xử lý</button></div></div>`).join('')}</div>`
-    : empty('✅ Không có việc nào cần xử lý');
+    : empty('Không có việc nào cần xử lý', 'check-circle');
 
   const rows = [...subjects].sort((a, b) => a.code.localeCompare(b.code)).map(s => {
     const st = staff[s.id] || { teacher: 0, approver: 0 };

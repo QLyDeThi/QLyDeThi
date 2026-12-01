@@ -1,9 +1,13 @@
-/* motion.css - hoạt ảnh và responsive chung
-   (tách từ dashboard.css dòng 229-264, giữ nguyên thứ tự để không đổi giao diện) */
+/* motion.css - hoạt ảnh, skeleton loading, micro-interactions và responsive chung
+   (ưu tiên animate transform + opacity để mượt 60fps) */
 /* ===== Animations (transform + opacity) ===== */
 @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pageEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes cardPop { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes markPop { from { opacity: 0; transform: translateY(8px) scale(.92) rotate(-3deg); } to { opacity: 1; transform: rotate(-1deg); } }
 @keyframes float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+@keyframes floatLogo { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(-2deg); } }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
@@ -11,11 +15,72 @@
 @keyframes dash { from { stroke-dasharray: 0 999; } }
 @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 @keyframes slideOut { to { opacity: 0; transform: translateX(40px); } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
 
-.topbar, .welcome-card, .section-heading, .panel { animation: fadeUp .45s var(--ease) both; }
-.sidebar { animation: fadeIn .4s var(--ease) both; }
-.menu-item { animation: fadeUp .35s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms + .05s); }
-.stat-card { animation: fadeUp .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 80ms + .1s); }
+/* ===== Khung ứng dụng & chuyển trang ===== */
+.page { animation: pageEnter .26s var(--ease) both; }
+.app-enter .topbar { animation: fadeUp .36s var(--ease) both; }
+.app-enter .sidebar { animation: fadeIn .32s var(--ease) both; }
+.app-enter .menu-item { animation: fadeUp .3s var(--ease) both; animation-delay: calc(min(var(--i, 0), 8) * 35ms + .04s); }
+.stat-card { animation: fadeUp .32s var(--ease) both; animation-delay: calc(min(var(--i, 0), 6) * 45ms); }
+.stagger > *, .list > *, .tiles > *, tbody tr { animation-delay: calc(min(var(--i, 0), 10) * 28ms); }
+
+/* ===== Micro-interactions (nút, thẻ, icon, dropdown) ===== */
+.logo-icon { transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.logo:hover .logo-icon { transform: scale(1.06) rotate(-3deg); box-shadow: 0 10px 22px rgba(79, 70, 229, .45); }
+
+.stat-icon { transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.stat-card:hover .stat-icon { transform: scale(1.1) rotate(-4deg); }
+
+.panel, .table-card { transition: border-color .22s var(--ease), box-shadow .22s var(--ease); }
+
+.icon-btn { transition: background .15s var(--ease), transform .16s var(--ease), border-color .15s var(--ease); }
+.icon-btn:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+#themeBtn:hover { transform: translateY(-2px) rotate(18deg); }
+#themeBtn:active { transform: scale(.92); }
+
+.dropdown.open .dd-item { animation: fadeUp .25s var(--ease) both; animation-delay: calc(min(var(--i, 0), 6) * 40ms); }
+
+/* Vệt sáng quét (shine) + gợn sóng (ripple) cho nút chính & tile */
+.primary-btn, .btn-orange, .btn-ok, .btn-no, .tile { position: relative; overflow: hidden; }
+.primary-btn::after, .btn-orange::after {
+  content: ""; position: absolute; inset: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, .28) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg); transition: transform .55s var(--ease);
+}
+.primary-btn:hover:not(:disabled)::after, .btn-orange:hover:not(:disabled)::after { transform: translateX(300%) skewX(-18deg); }
+
+.ripple-wave {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(255, 255, 255, .32); transform: scale(0);
+  animation: ripple .55s var(--ease) forwards;
+}
+
+/* ===== Skeleton loading (thay chữ chờ tải) ===== */
+.sk {
+  border-radius: 10px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--text) 7%, transparent) 25%,
+    color-mix(in srgb, var(--text) 16%, transparent) 50%,
+    color-mix(in srgb, var(--text) 7%, transparent) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.35s linear infinite;
+}
+.sk-card { display: grid; gap: 12px; animation: fadeUp .3s var(--ease) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.sk-ico { width: 44px; height: 44px; border-radius: 12px; }
+.sk-num { width: 55%; height: 32px; }
+.sk-line { height: 12px; }
+.sk-line.w20 { width: 20%; } .sk-line.w40 { width: 40%; } .sk-line.w45 { width: 45%; }
+.sk-line.w50 { width: 50%; } .sk-line.w70 { width: 70%; } .sk-line.w80 { width: 80%; }
+.sk-panel { display: grid; gap: 12px; }
+.sk-block { height: 150px; border-radius: 14px; margin-top: 6px; }
+.sk-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.sk-title { width: 200px; height: 24px; }
+.sk-btn { width: 130px; height: 38px; border-radius: 999px; }
+.sk-table { padding: 8px 18px; }
+.sk-row { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); animation: fadeUp .3s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.sk-row:last-child { border-bottom: 0; }
 
 /* ===== Responsive ===== */
 @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .two-col, .two-col.wide-left { grid-template-columns: 1fr; } }
@@ -23,16 +88,15 @@
   .app { grid-template-columns: 1fr; }
   .sidebar { position: fixed; z-index: 60; left: 0; top: 0; width: 280px; transform: translateX(-100%); transition: transform .28s var(--ease); animation: none; }
   .sidebar.open { transform: none; box-shadow: var(--shadow-lg); }
-  .menu-toggle { display: inline-block; }
   .topbar { padding: 12px 16px; flex-wrap: wrap; }
   .topbar-title p { display: none; }
-  .search { order: 5; width: 100%; margin-left: 0; }
+  .search-wrap { order: 5; width: 100%; margin-left: 0; }
   .topbar-right { margin-left: auto; }
   .content { padding: 18px 16px 40px; }
   .welcome-card { padding: 24px; } .welcome-card h1 { font-size: 1.45rem; } .welcome-icon { display: none; }
   .stats-grid { grid-template-columns: 1fr; }
-  .hbar { grid-template-columns: 80px 1fr 38px; }
   .dropdown-menu { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
-
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}

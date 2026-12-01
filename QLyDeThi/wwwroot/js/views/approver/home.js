@@ -2,6 +2,7 @@
    API dùng: GET /api/PhanCongMonHoc/cua-toi (môn phụ trách), GET /api/Dethi (đề thuộc các môn mình phụ trách), GET /api/MonHoc (tên môn)
    Đề nháp là việc riêng của giáo viên nên trang này bỏ qua đề Draft, chỉ tính Pending, Approved, Rejected. */
 import { S } from '../../core/state.js';
+import { ph } from '../../core/dom.js';
 import { newestFirst } from '../../core/format.js';
 import { STATUS } from '../../config/enums.js';
 import { assignApi } from '../../api/assign.js';
@@ -32,7 +33,7 @@ export async function load() {
   D = { mine, exams, subjectName, inStatus, pending };
 
   S.badges = { pending: pending.length };
-  S.notifications = pending.length ? [{ ico: '⏳', c: 'warn', title: `${pending.length} đề đang chờ duyệt`, sub: 'Cần xem xét' }] : [];
+  S.notifications = pending.length ? [{ ico: ph('hourglass-medium'), c: 'warn', title: `${pending.length} đề đang chờ duyệt`, sub: 'Cần xem xét' }] : [];
   S.sideCard = exams.length ? meterCard('Tiến độ duyệt', handled, exams.length, `Còn ${pending.length} đề chờ duyệt`) : '';
 }
 
@@ -42,24 +43,24 @@ export function render() {
   const first = pending[0];
 
   const top = hero({
-    chip: '✅ Trưởng bộ môn', mark: 'Duyệt đề', h1: ' đảm bảo chất lượng trước kỳ thi',
+    chip: `${ph('check-circle')} Trưởng bộ môn`, mark: 'Duyệt đề', h1: ' đảm bảo chất lượng trước kỳ thi',
     sub: pending.length ? `Có <b>${pending.length} đề</b> đang chờ bạn xem xét.` : 'Hiện không có đề nào chờ duyệt.',
-    actions: [{ label: 'Duyệt ngay →', go: 'pending' }, { label: 'Lịch sử duyệt', go: 'history' }],
+    actions: [{ label: `Duyệt ngay ${ph('arrow-right')}`, go: 'pending' }, { label: 'Lịch sử duyệt', go: 'history' }],
     stats: [[pending.length, 'chờ duyệt'], [approved.length, 'đã duyệt'], [rejected.length, 'từ chối']],
-    cap: '✅', tags: ['Chờ duyệt', 'Kiểm tra đáp án', 'Phản hồi'],
-    sheet: first ? ['📋 ' + first.tieuDe, `Chờ duyệt · ${subjectName(first.monHocId)}`] : ['📋 Không có đề chờ', 'Bạn đã xử lý hết']
+    cap: ph('check-circle'), tags: ['Chờ duyệt', 'Kiểm tra đáp án', 'Phản hồi'],
+    sheetIcon: 'clipboard-text', sheet: first ? [first.tieuDe, `Chờ duyệt · ${subjectName(first.monHocId)}`] : ['Không có đề chờ', 'Bạn đã xử lý hết']
   });
 
   const stats = statsRow([
-    { ico: '⏳', c: 'orange', label: 'Chờ duyệt', n: pending.length, note: 'Cần xử lý', alert: pending.length ? 'Mới' : '' },
-    { ico: '✓', c: 'green', label: 'Đã duyệt', n: approved.length, note: 'Trong môn phụ trách' },
-    { ico: '✕', c: 'purple', label: 'Từ chối', n: rejected.length, note: 'Đã trả lại giáo viên' },
-    { ico: '📚', c: 'blue', label: 'Môn phụ trách', n: mine.length, note: 'Được phân công' }
+    { ico: ph('hourglass-medium'), c: 'orange', label: 'Chờ duyệt', n: pending.length, note: 'Cần xử lý', alert: pending.length ? 'Mới' : '' },
+    { ico: ph('check'), c: 'green', label: 'Đã duyệt', n: approved.length, note: 'Trong môn phụ trách' },
+    { ico: ph('x'), c: 'purple', label: 'Từ chối', n: rejected.length, note: 'Đã trả lại giáo viên' },
+    { ico: ph('books'), c: 'blue', label: 'Môn phụ trách', n: mine.length, note: 'Được phân công' }
   ]);
 
   const queue = pending.length
     ? `<div class="list">${pending.slice(0, 4).map(e => queueItem(e, subjectName)).join('')}</div>`
-    : empty('🎉 Không còn đề nào chờ duyệt');
+    : empty('Không còn đề nào chờ duyệt', 'sparkle');
 
   /* Đề theo môn và trạng thái: các môn được phân công, cộng thêm môn nào có đề mà chưa nằm trong danh sách */
   const ids = [...new Set([...mine.map(m => m.monHocId), ...exams.map(e => e.monHocId)])];

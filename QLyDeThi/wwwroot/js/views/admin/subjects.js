@@ -1,7 +1,7 @@
 /* views/admin/subjects.js - MÔN HỌC (thêm, sửa, ngừng hoạt động / mở lại).
    API: GET /api/MonHoc, POST /api/MonHoc, PUT /api/MonHoc/{id}, PATCH /api/MonHoc/{id}/ngung-hoat-dong | mo-hoat-dong
    Máy chủ không cho trùng mã môn hoặc tên môn. Không có API xóa môn, chỉ ngừng hoạt động. */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { modal, closeModal, confirmBox, invalid } from '../../core/modal.js';
 import { run } from '../../core/run.js';
 import { render as rerender } from '../../core/router.js';
@@ -41,8 +41,8 @@ function tableHtml() {
   return table(['Mã môn', 'Tên môn', 'Trạng thái', ''], list.map(s => [
     `<span class="code">${esc(s.code)}</span>`, esc(s.name),
     `<span class="status ${s.active ? 'approved' : 'rejected'}">${s.active ? 'Hoạt động' : 'Ngừng hoạt động'}</span>`,
-    `<div class="row-actions"><button data-act="edit" data-id="${s.id}" title="Sửa">✏️</button>
-       <button data-act="lock" data-id="${s.id}" title="${s.active ? 'Ngừng hoạt động' : 'Mở lại'}">${s.active ? '🔒' : '🔓'}</button></div>`
+    `<div class="row-actions"><button data-act="edit" data-id="${s.id}" title="Sửa">${ph('pencil-simple')}</button>
+       <button data-act="lock" data-id="${s.id}" title="${s.active ? 'Ngừng hoạt động' : 'Mở lại'}">${ph(s.active ? 'lock' : 'lock-open')}</button></div>`
   ]));
 }
 

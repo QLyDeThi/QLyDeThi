@@ -1,7 +1,7 @@
 /* components/stats.css - thẻ thống kê và biểu đồ nhỏ
    (tách từ dashboard.css dòng 124-143, giữ nguyên thứ tự để không đổi giao diện) */
 /* ===== Stats ===== */
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
 .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
 .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
 .stat-top { display: flex; justify-content: space-between; align-items: flex-start; }

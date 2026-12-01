@@ -1,6 +1,6 @@
 /* views/examiner/stats.js - THỐNG KÊ của Bộ khảo thí. Tính ở trình duyệt từ GET /api/Dethi và GET /api/MonHoc
    (máy chủ chưa có API thống kê). Không tính đề nháp. */
-import { esc } from '../../core/dom.js';
+import { esc, ph } from '../../core/dom.js';
 import { STATUS } from '../../config/enums.js';
 import { examsApi } from '../../api/exams.js';
 import { subjectsApi } from '../../api/subjects.js';
@@ -31,10 +31,10 @@ export function render() {
   const aSegs = [SEGS[0]];
 
   return head + statsRow([
-    { ico: '✅', c: 'green', label: 'Sẵn sàng xuất', n: by('Approved').length, note: 'Đề đã duyệt' },
-    { ico: '📚', c: 'orange', label: 'Môn có đề đã duyệt', n: new Set(by('Approved').map(e => e.monHocId)).size, note: `trên ${ids.length} môn có đề` },
-    { ico: '⏳', c: 'blue', label: 'Đang chờ duyệt', n: by('Pending').length, note: 'Chưa xuất được' },
-    { ico: '✕', c: 'purple', label: 'Bị từ chối', n: by('Rejected').length, note: 'Giáo viên đang sửa' }
+    { ico: ph('check-circle'), c: 'green', label: 'Sẵn sàng xuất', n: by('Approved').length, note: 'Đề đã duyệt' },
+    { ico: ph('books'), c: 'orange', label: 'Môn có đề đã duyệt', n: new Set(by('Approved').map(e => e.monHocId)).size, note: `trên ${ids.length} môn có đề` },
+    { ico: ph('hourglass-medium'), c: 'blue', label: 'Đang chờ duyệt', n: by('Pending').length, note: 'Chưa xuất được' },
+    { ico: ph('x'), c: 'purple', label: 'Bị từ chối', n: by('Rejected').length, note: 'Giáo viên đang sửa' }
   ])
     + `<div class="two-col wide-left">${panel('Đề theo môn', 'Chia theo trạng thái', stackedBars(rows, SEGS), legend(SEGS))}
        ${panel('Đề theo trạng thái', `${exams.length} đề`, donut(SEGS.map(s => ({ label: s.label, n: by(s.key).length, color: s.color })), 'đề thi'))}</div>`

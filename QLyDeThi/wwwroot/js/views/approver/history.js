@@ -1,7 +1,7 @@
 /* views/approver/history.js - LỊCH SỬ DUYỆT: các đề đã duyệt hoặc đã từ chối.
    API: GET /api/Dethi (đề thuộc môn mình phụ trách), GET /api/MonHoc
    Mặc định chỉ hiện đề do chính bạn xử lý (nguoiDuyetId); bỏ tick để xem cả đề do trưởng bộ môn khác của cùng môn xử lý. */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { S } from '../../core/state.js';
 import { fmtDate, fmtNum } from '../../core/format.js';
 import { STATUS } from '../../config/enums.js';
@@ -55,6 +55,6 @@ function tableHtml() {
     `<span class="code">#${e.id}</span>`,
     esc(e.tieuDe) + (e.trangThai === 'Rejected' ? `<small class="why">Lý do: ${esc(e.lyDoTuChoi || 'Không ghi lý do')}</small>` : ''),
     esc(subjectName(e.monHocId)), fmtNum(e.tongDiem), statusBadge(e.trangThai), fmtDate(e.ngayDuyet),
-    `<div class="row-actions"><button data-id="${e.id}" title="Xem đề">👁</button></div>`
+    `<div class="row-actions"><button data-id="${e.id}" title="Xem đề">${ph('eye')}</button></div>`
   ]));
 }

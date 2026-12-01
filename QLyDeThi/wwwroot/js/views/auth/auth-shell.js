@@ -12,8 +12,15 @@ import * as change from './change-password.js';
 const SCREENS = { login, forgot, change };
 
 const HERO = `
+  <div class="auth-bg" aria-hidden="true">
+    <span class="auth-orb o1"></span>
+    <span class="auth-orb o2"></span>
+    <span class="auth-orb o3"></span>
+    <span class="auth-ring r1"></span>
+    <span class="auth-ring r2"></span>
+  </div>
   <div class="login-hero">
-    <div class="logo"><div class="logo-icon">E</div><div><h2>ExamManager</h2><span>HỆ THỐNG QUẢN LÝ ĐỀ THI</span></div></div>
+    <div class="logo"><div class="logo-icon">BTS</div><div><h2>BTS</h2><span>HỆ THỐNG QUẢN LÝ ĐỀ THI</span></div></div>
     <span class="hero-chip">Dành cho nhà trường</span>
     <h1><mark>Quản lý đề thi</mark> cho mọi vai trò</h1>
     <p class="hero-sub">Mỗi người một giao diện riêng: quản trị, soạn đề, duyệt đề và xuất đề, tất cả trong một hệ thống.</p>

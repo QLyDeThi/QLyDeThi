@@ -2,7 +2,7 @@
    API: GET /api/PhanCongMonHoc/cua-toi, GET /api/CauHoi, GET /api/Chuong, GET /api/DapAn/cau-hoi/{id}, và thêm/sửa/xóa ở question-form.js
    Danh sách gồm mọi câu hỏi thuộc các môn bạn phụ trách (cả của giáo viên khác); chỉ câu do chính bạn tạo mới sửa / xóa được.
    Máy chủ không cho xóa câu hỏi đã dùng trong đề thi. */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { S } from '../../core/state.js';
 import { confirmBox } from '../../core/modal.js';
 import { run } from '../../core/run.js';
@@ -81,7 +81,7 @@ function tableHtml() {
     const own = q.nguoiTaoId === S.user.id;
     return [`<span class="trunc">${esc(q.noiDung.length > 130 ? q.noiDung.slice(0, 130) + '…' : q.noiDung)}</span>`,
       esc(q.tenMon) + `<small>${esc(q.tenChuong)}</small>`, typeLabel(q.loaiCauHoi), difficultyBadge(q.doKho), own ? 'Bạn' : esc(q.tenNguoiTao),
-      `<div class="row-actions"><button data-act="view" data-id="${q.id}" title="Xem">👁</button>${own ? `<button data-act="edit" data-id="${q.id}" title="Sửa">✏️</button><button data-act="del" data-id="${q.id}" title="Xóa">🗑</button>` : ''}</div>`];
+      `<div class="row-actions"><button data-act="view" data-id="${q.id}" title="Xem">${ph('eye')}</button>${own ? `<button data-act="edit" data-id="${q.id}" title="Sửa">${ph('pencil-simple')}</button><button data-act="del" data-id="${q.id}" title="Xóa">${ph('trash')}</button>` : ''}</div>`];
   });
   return table(['Nội dung', 'Môn · Chương', 'Loại', 'Độ khó', 'Người tạo', ''], rows)
     + pager(f.page, pages) + `<p class="muted" style="text-align:center">${list.length} câu hỏi</p>`;

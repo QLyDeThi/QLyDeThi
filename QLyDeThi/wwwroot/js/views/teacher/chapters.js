@@ -2,7 +2,7 @@
    API: GET /api/PhanCongMonHoc/cua-toi, GET /api/Chuong, GET /api/CauHoi (đếm số câu mỗi chương),
         POST /api/Chuong, PUT /api/Chuong/{id}, DELETE /api/Chuong/{id}
    Máy chủ: không trùng tên chương và không trùng thứ tự trong cùng môn; không xóa được chương đã có câu hỏi hoặc ma trận. */
-import { $, esc } from '../../core/dom.js';
+import { $, esc, ph } from '../../core/dom.js';
 import { modal, closeModal, confirmBox, invalid } from '../../core/modal.js';
 import { run } from '../../core/run.js';
 import { render as rerender } from '../../core/router.js';
@@ -51,7 +51,7 @@ function tableHtml() {
   if (!list.length) return `<div class="table-card">${empty('Môn này chưa có chương nào. Bấm "+ Thêm chương" để tạo.')}</div>`;
   return table(['Thứ tự', 'Tên chương', 'Số câu hỏi', ''], list.map(c => [
     `<span class="code">${c.thuTu}</span>`, esc(c.tenChuong), questions.filter(q => q.chuongId === c.id).length,
-    `<div class="row-actions"><button data-act="edit" data-id="${c.id}" title="Sửa">✏️</button><button data-act="del" data-id="${c.id}" title="Xóa">🗑</button></div>`
+    `<div class="row-actions"><button data-act="edit" data-id="${c.id}" title="Sửa">${ph('pencil-simple')}</button><button data-act="del" data-id="${c.id}" title="Xóa">${ph('trash')}</button></div>`
   ]));
 }
 

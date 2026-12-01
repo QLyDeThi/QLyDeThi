@@ -2,7 +2,7 @@
    Mỗi dòng: chương + loại câu + độ khó + số câu + điểm mỗi câu. Hệ thống sẽ bốc ngẫu nhiên đúng số câu cho từng dòng.
    Hiện sẵn "bank có N câu" để biết có đủ câu hay không (số này chỉ tính câu bạn thấy được; câu bị ẩn ở máy chủ không tính).
    matrixBuilder(root, { questions, chapters, getTotal }) -> { getRows(), validate(), refresh() } */
-import { $, esc } from '../core/dom.js';
+import { $, esc, ph } from '../core/dom.js';
 import { fmtNum } from '../core/format.js';
 import { DIFFICULTY, QUESTION_TYPE } from '../config/enums.js';
 
@@ -18,7 +18,7 @@ export function matrixBuilder(mountPoint, { questions, chapters, getTotal }) {
   const opts = (obj, cur) => Object.entries(obj).map(([k, v]) => `<option value="${k}" ${String(cur) === k ? 'selected' : ''}>${esc(v.label || v)}</option>`).join('');
 
   root.innerHTML = `<div class="matrix"><div id="mx-rows"></div>
-    <div class="matrix-foot"><button class="btn-ghost sm" id="mx-add" ${chapters.length ? '' : 'disabled'}>+ Thêm dòng</button><span id="mx-sum"></span></div>
+    <div class="matrix-foot"><button class="btn-ghost sm" id="mx-add" ${chapters.length ? '' : 'disabled'}>${ph('plus')} Thêm dòng</button><span id="mx-sum"></span></div>
     ${chapters.length ? '' : '<p class="muted">Môn này chưa có chương. Hãy thêm chương ở mục Chương trước.</p>'}</div>`;
 
   const sum = () => r2(rows.reduce((a, r) => a + (+r.soLuong || 0) * (+r.diemMoiCau || 0), 0));
@@ -34,7 +34,7 @@ export function matrixBuilder(mountPoint, { questions, chapters, getTotal }) {
         <label>Số câu<input type="number" min="1" step="1" data-k="soLuong" value="${r.soLuong}"></label>
         <label>Điểm/câu<input type="number" min="0" step="0.25" data-k="diemMoiCau" value="${r.diemMoiCau}"></label>
         <span class="av ${short ? 'bad' : ''}">Có ${n} câu${dup.has(key(r)) ? ' · trùng dòng khác' : ''}</span>
-        <button class="btn-ghost sm" data-del="${i}" title="Xóa dòng">✕</button></div>`;
+        <button class="btn-ghost sm" data-del="${i}" title="Xóa dòng">${ph('x')}</button></div>`;
     }).join('') : '<p class="muted">Chưa có dòng nào. Bấm "+ Thêm dòng".</p>';
     drawSum();
   }
